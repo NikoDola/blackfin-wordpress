@@ -3,9 +3,12 @@
   const header = document.querySelector('.bf-nav-header');
   const toggle = header?.querySelector('[data-menu-toggle]');
   const menu = header?.querySelector('.bf-nav-menuWrap');
-  const synchronizeHeader = () => { if (header) header.dataset.scrolled = String(window.scrollY > 20); };
-
   if (header) {
+    const hasAdminBar = document.body.classList.contains('admin-bar');
+    const synchronizeHeader = () => {
+      header.dataset.scrolled = String(window.scrollY > 20);
+      if (hasAdminBar) header.style.setProperty('--bf-admin-scroll', `${window.scrollY}px`);
+    };
     synchronizeHeader();
     window.addEventListener('scroll', synchronizeHeader, { passive: true });
   }
@@ -52,6 +55,7 @@
     const slides = Array.from(hero.querySelectorAll('.bf-hero-slide'));
     const dots = Array.from(hero.querySelectorAll('[data-slide]'));
     const pause = hero.querySelector('[data-carousel-pause]');
+    const next = hero.querySelector('[data-carousel-next]');
     let current = 0;
     let timeout;
     let paused = false;
@@ -71,9 +75,11 @@
       schedule();
     }
 
+    // Older page blocks store both arrows before the slide selectors.
+    if (next?.nextElementSibling) next.parentElement.append(next);
     hero.dataset.ready = 'true';
     hero.querySelector('[data-carousel-prev]')?.addEventListener('click', () => show(current - 1));
-    hero.querySelector('[data-carousel-next]')?.addEventListener('click', () => show(current + 1));
+    next?.addEventListener('click', () => show(current + 1));
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
     pause?.addEventListener('click', () => {
       paused = !paused;
@@ -100,7 +106,7 @@
       } else if (rect.bottom >= 0 && rect.top <= innerHeight) {
         const hero = section.classList.contains('bf-hero-section');
         const offset = hero
-          ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 30
+          ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 15
           : ((innerHeight - rect.top) / (innerHeight + rect.height)) * 16 - 8;
         image.style.transform = `translateY(${offset}%)`;
       }
@@ -130,6 +136,19 @@
       '.bf-feature-textWrap, .bf-services-card, .bf-gallery-item, .bf-quote-infoCard, .bf-quote-formPanel'
     );
     elements.forEach(element => observer.observe(element));
+  }
+
+  const project = new URLSearchParams(location.search).get('your-subject');
+  if (project && window.jQuery) {
+    const fillNinjaSubject = () => {
+      for (const label of document.querySelectorAll('.bf-quote-ninja .nf-field-label label')) {
+        const input = label.control;
+        if (input?.type !== 'text' || input.value || label.textContent.replace(/\s*\*\s*$/, '').trim() !== 'Subject') continue;
+        window.jQuery(input).val(project).trigger('change');
+      }
+    };
+    window.jQuery(document).on('nfFormReady', fillNinjaSubject);
+    fillNinjaSubject();
   }
 
   document.addEventListener('wpcf7statuschanged', event => {

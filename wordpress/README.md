@@ -26,9 +26,36 @@ The local install includes Smash Balloon Social Photo Feed. The footer links to 
 
 ### Handoff to Blackfin’s maintenance team
 
-After content approval, move the theme, pages, media, navigation, synced patterns and form through the existing host’s staging workflow. Preserve existing production records. When migrating WordPress content, remap the local media and page URLs, attachment IDs, navigation references and the three theme options for navigation, quote form and review pattern to the destination records. The seed is for this local workspace.
+The rebuilt site is active on dev with Blackfin 1.1.1. The deployment migrated nine rebuilt pages, imported the project photos, assigned the block navigation, and reused Ninja Forms form 2. The existing homepage, residential, commercial, and contact records retain their IDs and revision history. The privacy policy remains at its original address. The customer-facing phone number is hidden pending owner confirmation. [Dev homepage](https://dev.blackfincon.com/)
 
-On staging, connect or reauthorize the intended social account, review privacy copy for the enabled integrations and verify a quote reaches the business inbox. Keep staging private. At the approved launch, verify the public canonical URLs, search visibility, sitemap, existing contact redirect and quote delivery. Submit the production sitemap through the existing Google Search Console property and inspect the new page URLs.
+The dev package is generated from the local WordPress database with `python blackfin-content/build-dev-package.py`. Its installer runs only through a signed-in dev WordPress admin request and records completion in `blackfin_dev_deployed`. The standard theme ZIP excludes the dev installer and its content snapshot.
+
+#### Dev inventory from November 29, 2026
+
+The signed-in dev dashboard showed WordPress 7.1.5, the parent Flatsome 3.20.13 theme, eight active regular plugins and one must-use plugin. The three inactive themes were Twenty Twenty-Five, Twenty Twenty-Four and Twenty Twenty-Three. The Blackfin 1.1.0 ZIP contains the theme and its block patterns. It installs zero plugins. [Dev plugins](https://dev.blackfincon.com/wp-admin/plugins.php) · [Dev themes](https://dev.blackfincon.com/wp-admin/themes.php)
+
+| Existing plugin | Handover decision |
+| --- | --- |
+| Ninja Forms 3.16.2 | Use the existing **Contact Me - 05152026** form, ID 2. The dev contact page renders required Name, Phone, Email and Subject fields plus an optional message. The theme embeds that record so the owner can keep managing fields, actions and submissions in Ninja Forms. |
+| WP Mail SMTP Pro 4.10.4 | Retain the existing mail integration during migration. Verify the configured mailer, Ninja Forms notification recipient and a received message in an approved mail-enabled environment. Dev deliberately suppresses delivery. |
+| Blackfin Development Mail Safeguard (must-use) | Retain on dev. Its admin description says it prevents WordPress from sending development email. Verify environment-specific installation during launch. |
+| Wordfence Security 9.1.1 | Retain the existing site-level protection. Exercise anonymous form validation and submission with Wordfence active. |
+| UpdraftPlus 2.26.16.1 | Retain for recovery. Its dashboard listed 67 backups with November 18 the newest displayed. Take a current complete backup and verify a restore on a disposable copy before switching themes. |
+| LiteSpeed Cache 7.9.4 | Keep the existing host setup during staging tests. Verify guest caching, the mobile menu, form JavaScript and project-specific subject values with warm caches. Confirm the host's caching arrangement before choosing it for a fresh installation. |
+| Smash Balloon Instagram Feed 6.17.1 | Optional. Feed 1 exists, the builder reported zero placements, the current contact page displayed an Instagram critical issue, and the dashboard reported stale posts for 724 days. The rebuild defaults to a profile link. Enable the timeline only after the owner wants it and reconnects it. |
+| Smash Balloon Facebook Feed 4.16.0 | Omit from a fresh rebuild. All Feeds showed the first-feed setup screen. Check legacy shortcodes and widgets on a staging copy before removing an existing installation. |
+| SeedProd Pro 6.20.13 | Omit from the new block layouts. Landing Pages showed zero pages and Coming Soon was inactive. Check Website Builder templates, display conditions and any planned maintenance use before retiring the existing installation. |
+
+Contact Form 7 is a dependency of the original localhost seed. Dev already has the working Ninja Forms record. Installing the Blackfin theme on dev requires no Contact Form 7 setup. [Ninja Forms dashboard](https://dev.blackfincon.com/wp-admin/admin.php?page=ninja-forms)
+
+#### Content migration and acceptance
+
+1. Prepare the rebuilt pages and media on a staging copy first. Keep the dev database, plugin settings, licenses, form record and submissions in place. The local full-site staging ZIP and localhost seed target a different installation. The theme ZIP alone supplies templates and patterns. Existing Flatsome page bodies need conversion before activation for visitors.
+2. Preserve the public routes and page identities. The dev site has Home Page (19) at `/`, Commercial (107) at `/commercial/`, Residential (128) at `/residential/`, Contact Us (83) at `/home-page/contact/`, Privacy Policy (3) at `/privacy-policy/`, and Sample Page (2) at `/sample-page/`. Reading Settings lists Sample Page as the posts page. Build the replacements as drafts, then transfer approved content to the appropriate existing records. Rebuild the three published UX Blocks named **Block 1**, **Service Area Block** and **Smaller Phone Number** wherever they are used. Portfolio showed zero items. Check menu locations, footer widgets and mobile navigation with Flatsome switched off on the copy.
+3. Remap Media Library URLs and IDs, the site logo, navigation and synced pattern references to destination records. Assign the destination navigation and review pattern to `blackfin_navigation_id` and `blackfin_reviews_pattern_id` when using the imported layouts. Confirm the nested contact URL and the rebuild’s `/contact/` quote links reach the intended form. The theme redirects a missing contact route only when the other page is published.
+4. On a rebuilt page, insert the **Blackfin quote form** pattern or use the existing synced quote section. Its shortcode selects the uniquely named dev form. If the owner renames it, edit the shortcode to `[blackfin_quote_form ninja_id="2"]` using the ID displayed in the destination’s Ninja Forms dashboard. Use one quote section per page. Check a service CTA, required-field errors, the success response and a recorded test submission with an agreed test identity. Keep the dev mail safeguard active. Confirm the intended recipient and actual inbox delivery separately before launch.
+5. The dev contact page displays **(619) 987-3012** and the rebuild displays **(727) 330-6041**. The owner decision is pending. Apply the approved number to visible copy, click-to-call links, shared patterns and homepage business schema before publication. Review live social embeds and privacy text with the owner.
+6. Test the approved page set as a signed-out visitor on mobile and desktop, including both contact paths, menus, media, redirects and form feedback. Check the sitemap and indexing on the destination. Deactivate optional plugins individually on the copy, repeat the affected tests, and verify rollback before removing any from the maintained site.
 
 ## Local commands
 

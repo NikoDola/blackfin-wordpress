@@ -9,6 +9,14 @@ function blackfin_service_areas() {
 	return array( 'Tampa', 'St. Pete', 'Dunedin', 'Largo', 'Palm Harbor', 'Tarpon Springs', 'Clearwater', 'Belleaire', 'Wesley Chapel', 'Lutz', 'Sarasota', 'Bradenton' );
 }
 
+function blackfin_phone_link( $class, $icon_size = 0 ) {
+	if ( get_option( 'blackfin_phone_pending' ) ) {
+		return '';
+	}
+	return sprintf( '<a class="%s" href="tel:+17273306041">%s(727) 330-6041</a>',
+		esc_attr( $class ), $icon_size ? blackfin_icon( 'phone', $icon_size ) . ' ' : '' );
+}
+
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'assets/site.css' );
@@ -17,7 +25,8 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	$theme = get_stylesheet_directory();
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
-	wp_enqueue_script( 'blackfin', get_theme_file_uri( 'assets/site.js' ), array(), filemtime( $theme . '/assets/site.js' ), true );
+	$dependencies = shortcode_exists( 'ninja_form' ) ? array( 'jquery' ) : array();
+	wp_enqueue_script( 'blackfin', get_theme_file_uri( 'assets/site.js' ), $dependencies, filemtime( $theme . '/assets/site.js' ), true );
 } );
 
 add_filter( 'render_block_data', function ( $block ) {
@@ -33,12 +42,19 @@ add_filter( 'render_block_data', function ( $block ) {
 
 add_action( 'template_redirect', function () {
 	global $wp;
-	if ( 'home-page/contact' === trim( $wp->request, '/' ) ) {
-		$contact = get_page_by_path( 'contact' );
-		if ( $contact && 'publish' === $contact->post_status ) {
-			wp_safe_redirect( get_permalink( $contact ), 301 );
-			exit;
+	$path = trim( $wp->request, '/' );
+	if ( ! is_404() || ! in_array( $path, array( 'contact', 'home-page/contact' ), true ) ) {
+		return;
+	}
+	$legacy = 'home-page/contact' === $path;
+	$contact = get_page_by_path( $legacy ? 'contact' : 'home-page/contact' );
+	if ( $contact && 'publish' === $contact->post_status ) {
+		$url = get_permalink( $contact );
+		if ( isset( $_GET['your-subject'] ) && is_string( $_GET['your-subject'] ) ) {
+			$url = add_query_arg( 'your-subject', rawurlencode( sanitize_text_field( wp_unslash( $_GET['your-subject'] ) ) ), $url );
 		}
+		wp_safe_redirect( $url, $legacy ? 301 : 302 );
+		exit;
 	}
 }, 1 );
 
@@ -57,10 +73,12 @@ add_action( 'wp_head', function () {
 			'@id' => home_url( '/#blackfin' ),
 			'name' => get_bloginfo( 'name' ),
 			'url' => home_url( '/' ),
-			'telephone' => '+1-727-330-6041',
 			'areaServed' => blackfin_service_areas(),
 			'sameAs' => array( 'https://www.instagram.com/blackfincon/' ),
 		);
+		if ( ! get_option( 'blackfin_phone_pending' ) ) {
+			$business['telephone'] = '+1-727-330-6041';
+		}
 		printf( '<script type="application/ld+json">%s</script>' . "\n", wp_json_encode( $business, JSON_HEX_TAG | JSON_HEX_AMP ) );
 	}
 } );
@@ -85,10 +103,26 @@ add_shortcode( 'blackfin_instagram', function ( $attrs ) {
 		. $feed . '<p class="bf-detail-link"><a href="https://www.instagram.com/blackfincon/">See project updates on Instagram</a></p></div></section>';
 } );
 
-add_shortcode( 'blackfin_quote_form', function () {
+add_shortcode( 'blackfin_quote_form', function ( $attrs ) {
+	if ( shortcode_exists( 'ninja_form' ) && function_exists( 'Ninja_Forms' ) ) {
+		$attrs = shortcode_atts( array( 'ninja_id' => '' ), $attrs );
+		// Match the audited form by name so a different site's form 2 cannot receive leads by accident.
+		$forms = (array) Ninja_Forms()->form()->get_forms();
+		$matches = array_filter( $forms, static function ( $form ) use ( $attrs ) {
+			return '' === $attrs['ninja_id']
+				? 'Contact Me - 05152026' === $form->get_setting( 'title' )
+				: (int) $form->get_id() === absint( $attrs['ninja_id'] );
+		} );
+		if ( 1 === count( $matches ) ) {
+			$id = reset( $matches )->get_id();
+			return '<div class="bf-quote-ninja">' . do_shortcode( sprintf( '[ninja_form id="%d"]', $id ) ) . '</div>';
+		}
+	}
 	$form_id = (int) get_option( 'blackfin_quote_form_id' );
 	if ( ! $form_id || 'wpcf7_contact_form' !== get_post_type( $form_id ) || ! shortcode_exists( 'contact-form-7' ) ) {
-		return '<p>The quote form is currently unavailable. Please call <a href="tel:+17273306041">(727) 330-6041</a>.</p>';
+		$phone = blackfin_phone_link( 'bf-quote-phone' );
+		$help = $phone ? ' Please call ' . $phone . '.' : ' Please email <a href="mailto:info@blackfincon.com">info@blackfincon.com</a>.';
+		return '<p>The quote form is currently unavailable.' . $help . '</p>';
 	}
 	return do_shortcode( sprintf( '[contact-form-7 id="%d"]', $form_id ) );
 } );

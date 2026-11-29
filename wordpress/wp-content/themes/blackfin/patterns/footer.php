@@ -27,7 +27,7 @@ $locations = blackfin_service_areas();
 				<!-- wp:html -->
 				<div class="bf-footer-socialRow">
 					<a class="bf-footer-socialLink" href="https://www.instagram.com/blackfincon/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><?php echo blackfin_icon( 'instagram', 20 ); ?></a>
-					<a class="bf-footer-socialLink" href="tel:+17273306041"><?php echo blackfin_icon( 'phone', 16 ); ?> (727) 330-6041</a>
+					<?php echo blackfin_phone_link( 'bf-footer-socialLink', 16 ); ?>
 				</div>
 				<!-- /wp:html -->
 			</div>

@@ -111,10 +111,10 @@ function bf_hero( $slides, $media, $services_path ) {
 		$dots .= '<button type="button" class="bf-hero-dot" data-slide="' . $index . '" aria-current="' . $current . '" aria-label="Go to slide ' . $number . '"></button>';
 	}
 	$controls = '<button type="button" class="bf-hero-prevBtn" data-carousel-prev aria-label="Previous slide">' . blackfin_icon( 'left', 20 )
-		. '</button><button type="button" class="bf-hero-nextBtn" data-carousel-next aria-label="Next slide">' . blackfin_icon( 'right', 20 )
 		. '</button><div class="bf-hero-dots">' . $dots
 		. '<button type="button" class="bf-hero-pause" data-carousel-pause aria-pressed="false" aria-label="Pause automatic slides">'
-		. blackfin_icon( 'pause', 14 ) . blackfin_icon( 'play', 14 ) . '</button></div>';
+		. blackfin_icon( 'pause', 14 ) . blackfin_icon( 'play', 14 ) . '</button></div>'
+		. '<button type="button" class="bf-hero-nextBtn" data-carousel-next aria-label="Next slide">' . blackfin_icon( 'right', 20 ) . '</button>';
 	return bf_group( 'bf-hero-section', $markup . bf_html( '<div class="bf-hero-controls" aria-label="Slideshow controls" role="group">' . $controls . '</div>' ), 'section' );
 }
 

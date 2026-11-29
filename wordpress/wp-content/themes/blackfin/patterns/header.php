@@ -27,12 +27,12 @@ $home_link = home_url( '/' );
 		<div id="blackfin-primary-nav" class="wp-block-group bf-nav-menuWrap">
 			<!-- wp:navigation <?php echo serialize_block_attributes( array( 'ref' => $menu, 'overlayMenu' => 'never', 'className' => 'bf-menu bf-nav-desktopNav', 'ariaLabel' => 'Main menu' ) ); ?> /-->
 			<!-- wp:html -->
-			<div class="bf-nav-mobileActions"><a class="bf-nav-mobilePhone" href="tel:+17273306041"><?php echo blackfin_icon( 'phone', 16 ); ?> (727) 330-6041</a><a class="bf-button-btn bf-button-primary bf-button-sm bf-button-fullWidth" href="<?php echo esc_url( $quote ); ?>">Free Quote</a></div>
+			<div class="bf-nav-mobileActions"><?php echo blackfin_phone_link( 'bf-nav-mobilePhone', 16 ); ?><a class="bf-button-btn bf-button-primary bf-button-sm bf-button-fullWidth" href="<?php echo esc_url( $quote ); ?>">Free Quote</a></div>
 			<!-- /wp:html -->
 		</div>
 		<!-- /wp:group -->
 		<!-- wp:html -->
-		<div class="bf-nav-desktopActions"><a class="bf-nav-phoneLink" href="tel:+17273306041"><?php echo blackfin_icon( 'phone', 14 ); ?> (727) 330-6041</a><a class="bf-button-btn bf-button-primary bf-button-sm" href="<?php echo esc_url( $quote ); ?>">Free Quote</a></div>
+		<div class="bf-nav-desktopActions"><?php echo blackfin_phone_link( 'bf-nav-phoneLink', 14 ); ?><a class="bf-button-btn bf-button-primary bf-button-sm" href="<?php echo esc_url( $quote ); ?>">Free Quote</a></div>
 		<!-- /wp:html -->
 	</div>
 	<!-- /wp:group -->
