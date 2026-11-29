@@ -176,6 +176,7 @@ img {
 
 .bf-nav-phoneLink {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   color: #97bcc7;
@@ -1798,7 +1799,7 @@ img {
   }
 }
 @media (min-width: 768px) and (max-width: 1050px) {
-  .bf-nav-header .bf-nav-phoneLink { display: none; }
+  .bf-nav-desktopActions { flex: none; gap: .375rem; }
   .bf-nav-header nav.bf-nav-desktopNav .wp-block-navigation-item a.wp-block-navigation-item__content { padding-inline: .55rem; }
 }
 @media (max-width: 900px) {

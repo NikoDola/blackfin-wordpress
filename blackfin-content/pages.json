@@ -137,7 +137,7 @@
   "residential": {
     "slides": [
       {
-        "image": "/images/residential-project.jpg",
+        "image": "/images/hero-bg.webp",
         "headline": "Residential Painting & Remodeling",
         "subheadline": "Interior and exterior painting, kitchens, bathrooms and home improvements across Tampa Bay.",
         "cta": {
@@ -146,7 +146,7 @@
         }
       },
       {
-        "image": "/images/residential-project.jpg",
+        "image": "/images/gallery-9.jpg",
         "headline": "Plan Your Home Remodel",
         "subheadline": "With years of experience in Tampa Bay, we understand the challenges homeowners face sourcing quality contractors.",
         "cta": {
@@ -157,7 +157,8 @@
     ],
     "features": [
       {
-        "image": "/images/residential-project.jpg",
+        "image": "/images/gallery-8.jpg",
+        "alt": "Ladder and protective sheeting in a room being prepared for painting",
         "tag": "Our Approach",
         "headline": "Quality Craftsmanship, Every Time",
         "body": "With many years of experience in construction and painting across Tampa Bay, we understand the challenges homeowners face. We source premium materials and bring dedicated craftsmanship to every project — large or small.",

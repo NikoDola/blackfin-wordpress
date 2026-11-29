@@ -4,6 +4,13 @@
   const toggle = header?.querySelector('[data-menu-toggle]');
   const menu = header?.querySelector('.bf-nav-menuWrap');
   if (header) {
+    if ('ResizeObserver' in window) {
+      const measureHeader = () => document.documentElement.style.setProperty(
+        '--bf-header-height', header.offsetHeight + 'px'
+      );
+      measureHeader();
+      new ResizeObserver(measureHeader).observe(header);
+    }
     const hasAdminBar = document.body.classList.contains('admin-bar');
     const synchronizeHeader = () => {
       header.dataset.scrolled = String(window.scrollY > 20);
@@ -93,34 +100,57 @@
     show(0);
   }
 
-  const parallax = [...document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer')];
+  const parallax = new Map();
+  for (const layer of document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer')) {
+    const section = layer.closest('.bf-feature-section, .bf-hero-section');
+    if (!section) continue;
+    if (!parallax.has(section)) parallax.set(section, []);
+    parallax.get(section).push(layer);
+  }
+  const visibleSections = new Set(parallax.keys());
   let frame = 0;
 
   function draw() {
     frame = 0;
-    for (const image of parallax) {
-      const section = image.closest('.bf-feature-section, .bf-hero-section');
+    for (const section of visibleSections) {
       const rect = section.getBoundingClientRect();
-      if (reducedMotion.matches) {
-        image.style.removeProperty('transform');
-      } else if (rect.bottom >= 0 && rect.top <= innerHeight) {
-        const hero = section.classList.contains('bf-hero-section');
-        const offset = hero
-          ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 15
-          : ((innerHeight - rect.top) / (innerHeight + rect.height)) * 16 - 8;
-        image.style.transform = `translateY(${offset}%)`;
-      }
+      if (rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight) continue;
+      const offset = section.classList.contains('bf-hero-section')
+        ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 15
+        : ((innerHeight - rect.top) / (innerHeight + rect.height)) * 16 - 8;
+      for (const layer of parallax.get(section)) layer.style.transform = `translateY(${offset}%)`;
     }
   }
 
   function scheduleParallax() {
-    if (!frame) frame = window.requestAnimationFrame(draw);
+    if (!frame && visibleSections.size && !reducedMotion.matches) frame = window.requestAnimationFrame(draw);
   }
 
-  if (parallax.length) {
+  if (parallax.size) {
+    if ('IntersectionObserver' in window) {
+      visibleSections.clear();
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleSections.add(entry.target);
+          else visibleSections.delete(entry.target);
+        }
+        scheduleParallax();
+      });
+      for (const section of parallax.keys()) observer.observe(section);
+    }
     window.addEventListener('scroll', scheduleParallax, { passive: true });
     window.addEventListener('resize', scheduleParallax);
-    reducedMotion.addEventListener('change', scheduleParallax);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+        for (const layers of parallax.values()) {
+          for (const layer of layers) layer.style.removeProperty('transform');
+        }
+      } else {
+        scheduleParallax();
+      }
+    });
     scheduleParallax();
   }
 
@@ -138,17 +168,62 @@
     elements.forEach(element => observer.observe(element));
   }
 
+  function focusQuoteError(panel) {
+    const field = panel.querySelector(
+      'input[aria-invalid="true"]:not([type="hidden"]):not(:disabled), textarea[aria-invalid="true"], select[aria-invalid="true"]'
+    );
+    if (!field) return false;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return true;
+  }
+
   const project = new URLSearchParams(location.search).get('your-subject');
-  if (project && window.jQuery) {
-    const fillNinjaSubject = () => {
-      for (const label of document.querySelectorAll('.bf-quote-ninja .nf-field-label label')) {
-        const input = label.control;
-        if (input?.type !== 'text' || input.value || label.textContent.replace(/\s*\*\s*$/, '').trim() !== 'Subject') continue;
-        window.jQuery(input).val(project).trigger('change');
-      }
-    };
-    window.jQuery(document).on('nfFormReady', fillNinjaSubject);
-    fillNinjaSubject();
+  for (const panel of document.querySelectorAll('.bf-quote-ninja')) {
+    // Ninja Forms inserts fields after the initial page markup.
+    if (project) {
+      const fillSubject = () => {
+        for (const label of panel.querySelectorAll('.nf-field-label label')) {
+          const field = label.control;
+          const name = label.textContent.replace(/\s*\*\s*$/, '').trim();
+          if (field?.type !== 'text' || !/^(subject|project type)$/i.test(name)) continue;
+          observer.disconnect();
+          if (!field.value) {
+            field.value = field.maxLength > 0 ? project.slice(0, field.maxLength) : project;
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          return;
+        }
+      };
+      const observer = new MutationObserver(fillSubject);
+      observer.observe(panel, { childList: true, subtree: true });
+      fillSubject();
+    }
+
+    // Move focus once per submission attempt, including asynchronously returned field errors.
+    let errorFrame = 0;
+    const errorObserver = new MutationObserver(checkErrors);
+    function stopChecking() {
+      errorObserver.disconnect();
+      cancelAnimationFrame(errorFrame);
+      errorFrame = 0;
+    }
+    function checkErrors() {
+      if (errorFrame) return;
+      errorFrame = requestAnimationFrame(() => {
+        errorFrame = 0;
+        if (focusQuoteError(panel) || panel.querySelector('.nf-response-msg')?.textContent.trim()) stopChecking();
+      });
+    }
+    function afterSubmitAttempt() {
+      errorObserver.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-invalid'] });
+      checkErrors();
+    }
+    panel.addEventListener('submit', afterSubmitAttempt, true);
+    panel.addEventListener('click', event => {
+      if (event.target.closest('.submit-wrap .nf-element, [type="submit"]')) afterSubmitAttempt();
+    }, true);
+    panel.addEventListener('input', stopChecking);
   }
 
   document.addEventListener('wpcf7statuschanged', event => {
@@ -179,12 +254,7 @@
   document.addEventListener('wpcf7invalid', event => {
     const panel = event.target.closest('.bf-quote-formPanel');
     if (!panel) return;
-    requestAnimationFrame(() => {
-      const invalid = panel.querySelector('[aria-invalid="true"]:not([type="hidden"])');
-      if (!invalid) return;
-      invalid.focus({ preventScroll: true });
-      invalid.scrollIntoView({ block: 'center', behavior: 'instant' });
-    });
+    requestAnimationFrame(() => focusQuoteError(panel));
   });
 
   for (const button of document.querySelectorAll('[data-quote-reset]')) {

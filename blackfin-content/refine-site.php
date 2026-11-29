@@ -1,6 +1,8 @@
 <?php
 /** Apply the UI revision to seeded blocks in the existing local WordPress site. */
 
+require_once __DIR__ . '/residential-photos.php';
+
 function bf_save_refinement( $id, $content ) {
 	if ( $content !== get_post_field( 'post_content', $id, 'raw' ) ) {
 		$result = wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $content ) ), true );
@@ -102,6 +104,7 @@ function bf_refine_site( $ids, $quote, $pages, $services, $media ) {
 	foreach ( array( 'home', 'residential', 'commercial' ) as $route ) {
 		bf_refine_overview( $ids[ $route ], $route, $pages[ $route ], $services, $media );
 	}
+	bf_refine_residential_photos( $ids['residential'], $pages['residential'], $media );
 	foreach ( $services as $slug => $service ) {
 		bf_refine_service( $ids[ $slug ], $service, $media );
 	}

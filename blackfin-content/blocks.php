@@ -138,7 +138,7 @@ function bf_service_lists( $name, $services ) {
 
 function bf_feature( $feature, $media ) {
 	$mode = $feature['dark'] ? 'Dark' : 'Light';
-	$image = bf_image( bf_image_id( $feature['image'], $media ), $feature['headline'], 'bf-feature-imageBg' );
+	$image = bf_image( bf_image_id( $feature['image'], $media ), $feature['alt'] ?? $feature['headline'], 'bf-feature-imageBg' );
 	$left = bf_group( 'bf-feature-imageWrap', bf_group( 'bf-feature-imageParallax', $image ) );
 	$right = bf_text( esc_html( $feature['tag'] ), "bf-feature-tag bf-feature-tag$mode" )
 		. bf_heading( $feature['headline'], "bf-feature-headline bf-feature-headline$mode" )
@@ -169,7 +169,7 @@ function bf_contact_hero() {
 
 function bf_quote_section() {
 	$heading = bf_heading( 'Request a Free Quote', 'bf-quote-title' )
-		. bf_text( 'Prefer to call? ' . bf_link( 'tel:+17273306041', '(727) 330-6041', 'bf-quote-phone' ), 'bf-quote-intro' );
+		. bf_block( 'shortcode', '[blackfin_quote_phone]' );
 	$cards = '';
 	$details = array(
 		array( 'mail', 'Email', 'info@blackfincon.com', 'mailto:info@blackfincon.com' ),

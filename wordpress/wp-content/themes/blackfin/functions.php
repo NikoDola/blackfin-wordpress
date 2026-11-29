@@ -4,29 +4,90 @@
  */
 
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/quote.php';
+
+add_filter( 'render_block_core/group', static function ( $html, $block ) {
+	if ( ! in_array( 'bf-hero-section', wp_parse_list( $block['attrs']['className'] ?? '' ), true )
+		|| is_front_page() || ! is_page( array( 'residential', 'commercial' ) ) ) {
+		return $html;
+	}
+	// Preserve WordPress's responsive image markup and native no-script first slide.
+	$tags = new WP_HTML_Tag_Processor( $html );
+	$first = true;
+	while ( $tags->next_tag( array( 'tag_name' => 'FIGURE', 'class_name' => 'bf-hero-bgImg' ) ) && $tags->next_tag( 'IMG' ) ) {
+		$tags->set_attribute( 'loading', $first ? 'eager' : 'lazy' );
+		if ( $first ) {
+			$tags->set_attribute( 'fetchpriority', 'high' );
+		} else {
+			$tags->remove_attribute( 'fetchpriority' );
+		}
+		$first = false;
+	}
+	return $tags->get_updated_html();
+}, 10, 2 );
+
+add_filter( 'render_block_core/image', static function ( $html, $block ) {
+	$class = $block['attrs']['className'] ?? '';
+	if ( ! in_array( $class, array( 'bf-project-lead-photo', 'bf-project-work-photo' ), true ) ) {
+		return $html;
+	}
+	$image = new WP_HTML_Tag_Processor( $html );
+	if ( $image->next_tag( 'IMG' ) ) {
+		$lead = 'bf-project-lead-photo' === $class;
+		$image->set_attribute( 'loading', $lead ? 'eager' : 'lazy' );
+		if ( $lead ) {
+			$image->set_attribute( 'fetchpriority', 'high' );
+		}
+	}
+	return $image->get_updated_html();
+}, 10, 2 );
 
 function blackfin_service_areas() {
 	return array( 'Tampa', 'St. Pete', 'Dunedin', 'Largo', 'Palm Harbor', 'Tarpon Springs', 'Clearwater', 'Belleaire', 'Wesley Chapel', 'Lutz', 'Sarasota', 'Bradenton' );
 }
 
 function blackfin_phone_link( $class, $icon_size = 0 ) {
-	if ( get_option( 'blackfin_phone_pending' ) ) {
+	if ( get_option( 'blackfin_phone_pending', true ) ) {
 		return '';
 	}
 	return sprintf( '<a class="%s" href="tel:+17273306041">%s(727) 330-6041</a>',
 		esc_attr( $class ), $icon_size ? blackfin_icon( 'phone', $icon_size ) . ' ' : '' );
 }
 
+// Fill the existing navigation slots at render time so a saved header never stores the demo number.
+add_filter( 'render_block_core/html', static function ( $html ) {
+	if ( ! str_contains( $html, 'bf-nav-' ) || str_contains( $html, 'tel:' )
+		|| ! get_option( 'blackfin_phone_pending', true )
+		|| ! in_array( wp_get_environment_type(), array( 'local', 'development', 'staging' ), true ) ) {
+		return $html;
+	}
+	$slots = array(
+		'bf-nav-mobileActions'  => array( 'bf-nav-mobilePhone', 16 ),
+		'bf-nav-desktopActions' => array( 'bf-nav-phoneLink', 14 ),
+	);
+	foreach ( $slots as $container => list( $class, $size ) ) {
+		$opening = '<div class="' . $container . '">';
+		if ( str_contains( $html, $opening ) ) {
+			$link = sprintf( '<a class="%s" href="tel:+17275550142" title="Development preview number">%s (727) 555-0142</a>', esc_attr( $class ), blackfin_icon( 'phone', $size ) );
+			$html = str_replace( $opening, $opening . $link, $html );
+		}
+	}
+	return $html;
+} );
+
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'assets/site.css' );
+	add_editor_style( 'assets/project-home.css' );
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
 	$theme = get_stylesheet_directory();
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
-	$dependencies = shortcode_exists( 'ninja_form' ) ? array( 'jquery' ) : array();
-	wp_enqueue_script( 'blackfin', get_theme_file_uri( 'assets/site.js' ), $dependencies, filemtime( $theme . '/assets/site.js' ), true );
+	if ( is_page_template( array( 'project-home', 'project-home.html' ) ) ) {
+		wp_enqueue_style( 'blackfin-project-home', get_theme_file_uri( 'assets/project-home.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/project-home.css' ) );
+	}
+	wp_enqueue_script( 'blackfin', get_theme_file_uri( 'assets/site.js' ), array(), filemtime( $theme . '/assets/site.js' ), true );
 } );
 
 add_filter( 'render_block_data', function ( $block ) {
@@ -39,24 +100,6 @@ add_filter( 'render_block_data', function ( $block ) {
 	}
 	return $block;
 } );
-
-add_action( 'template_redirect', function () {
-	global $wp;
-	$path = trim( $wp->request, '/' );
-	if ( ! is_404() || ! in_array( $path, array( 'contact', 'home-page/contact' ), true ) ) {
-		return;
-	}
-	$legacy = 'home-page/contact' === $path;
-	$contact = get_page_by_path( $legacy ? 'contact' : 'home-page/contact' );
-	if ( $contact && 'publish' === $contact->post_status ) {
-		$url = get_permalink( $contact );
-		if ( isset( $_GET['your-subject'] ) && is_string( $_GET['your-subject'] ) ) {
-			$url = add_query_arg( 'your-subject', rawurlencode( sanitize_text_field( wp_unslash( $_GET['your-subject'] ) ) ), $url );
-		}
-		wp_safe_redirect( $url, $legacy ? 301 : 302 );
-		exit;
-	}
-}, 1 );
 
 add_action( 'wp_head', function () {
 	if ( ! is_page() ) {
@@ -76,7 +119,7 @@ add_action( 'wp_head', function () {
 			'areaServed' => blackfin_service_areas(),
 			'sameAs' => array( 'https://www.instagram.com/blackfincon/' ),
 		);
-		if ( ! get_option( 'blackfin_phone_pending' ) ) {
+		if ( ! get_option( 'blackfin_phone_pending', true ) ) {
 			$business['telephone'] = '+1-727-330-6041';
 		}
 		printf( '<script type="application/ld+json">%s</script>' . "\n", wp_json_encode( $business, JSON_HEX_TAG | JSON_HEX_AMP ) );
@@ -91,6 +134,14 @@ add_shortcode( 'blackfin_reviews', function () {
 	return '<section class="bf-detail-section bf-reviews"><div class="bf-detail-wrap"><h2 class="bf-detail-heading">Google reviews</h2>'
 		. do_blocks( $pattern->post_content ) . '</div></section>';
 } );
+
+// Template parts can render Shortcode blocks outside the normal page-content filters.
+add_filter( 'render_block_core/shortcode', static function ( $html, $block ) {
+	if ( '[blackfin_reviews]' === trim( $block['innerHTML'] ?? '' ) ) {
+		return do_shortcode( '[blackfin_reviews]' );
+	}
+	return $html;
+}, 10, 2 );
 
 add_shortcode( 'blackfin_instagram', function ( $attrs ) {
 	$attrs = shortcode_atts( array( 'feed' => 0 ), $attrs );

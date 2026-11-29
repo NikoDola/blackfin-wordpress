@@ -5,7 +5,7 @@
  * Inserter: no
  */
 $menu = (int) get_option( 'blackfin_navigation_id' );
-$quote = home_url( '/contact/#request-a-quote' );
+$quote = blackfin_quote_url();
 $home_link = home_url( '/' );
 ?>
 <!-- wp:group {"className":"bf-nav-header","layout":{"type":"default"}} -->
