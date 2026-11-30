@@ -2,7 +2,8 @@
   "$schema": "https://schemas.wp.org/trunk/theme.json",
   "version": 3,
   "customTemplates": [
-    { "name": "project-home", "title": "Project Home", "postTypes": ["page"] }
+    { "name": "project-home", "title": "Project Home", "postTypes": ["page"] },
+    { "name": "design-chooser", "title": "Homepage Design Chooser", "postTypes": ["page"] }
   ],
   "templateParts": [
     { "name": "header", "title": "Header", "area": "header" },

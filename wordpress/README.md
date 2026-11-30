@@ -4,6 +4,14 @@ Open [the site](http://localhost:8881/) or [local wp-admin](http://localhost:888
 
 The [Blackfin block theme](wp-content/themes/blackfin/) contains the templates, styles and frontend interactions. The [seed](../blackfin-content/seed.php) creates the pages, Media Library attachments, shared quote pattern, navigation and Contact Form 7 record. Initial page copy and image order come from [pages.json](../blackfin-content/pages.json) and the [reference checkout](../blackfin-reference/). After import, edit page text and images in WordPress. Use Appearance → Editor to edit the header, footer, and shared navigation. Edit the form in Contact → Contact Forms and its surrounding section in the synced Blackfin Quote Section pattern.
 
+## Homepage design review
+
+The local client preview opens at the [design chooser](http://127.0.0.1:8896/). Template 1 opens the existing slideshow at `/template-1/home/`. Template 2 opens Project Home at `/template-2/home/`. Navigation keeps the chosen design as you visit other pages. For example, you can compare `/template-1/residential/` and `/template-2/residential/` in separate tabs. The two addresses read the same Residential page in WordPress. Both designs also use the same editable quote form. The logo returns to the selected design’s homepage, and **Compare designs** returns to the chooser.
+
+On the development WordPress site with the Blackfin rebuild already active, upload the [Blackfin 1.4.0 theme ZIP](../ui-review/2026-11-29-blackfin-theme-1.4.0.zip) under **Appearance → Themes → Add Theme → Upload Theme** and replace the installed Blackfin version. If the chooser is already enabled, the new routes work with that setting. For a first installation, select **Appearance → Design previews → Enable homepage chooser**. To return to the previous homepage, use **Restore previous homepage** on the same screen.
+
+The command-line equivalents, run against the development WordPress installation, are `wp eval-file /path/to/blackfin-content/setup-design-review.php` and `wp eval-file /path/to/blackfin-content/setup-design-review.php restore`. Setup records the previous homepage, reuses review pages on subsequent runs and preserves unrelated pages at conflicting URLs.
+
 ## Amanda’s review copy
 
 The local homepage lists four services, followed by three captioned project photos. Each service has an editable WordPress page, its own project image, a scope overview, a customer question and a link that opens the quote form with the project type filled in. The About page lists the 12 communities from the original site. All ten pages are published to localhost for review. The source copy for a fresh install is in [services.json](../blackfin-content/services.json) and [service-blocks.php](../blackfin-content/service-blocks.php).

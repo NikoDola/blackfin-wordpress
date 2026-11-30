@@ -4,7 +4,6 @@
   border-bottom: 1px solid #52636b;
   box-shadow: none;
 }
-.wp-site-blocks:has(.bf-project-home) .bf-nav-inner { max-width: 90rem; padding-inline: clamp(1.25rem, 5vw, 5rem); }
 .wp-site-blocks:has(.bf-project-home) .bf-nav-logoText { display: block; }
 .bf-project-home {
   --project-ink: #203544;

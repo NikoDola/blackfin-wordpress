@@ -1,0 +1,48 @@
+.bf-chooser {
+  min-height: 100vh;
+  background: #f5f3eb;
+  color: #203544;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.bf-chooser-brand {
+  padding: 1rem max(1.25rem, calc((100% - 72rem) / 2));
+  background: #fff;
+  border-bottom: 1px solid #d5d9d0;
+}
+.bf-chooser-brand img { display: block; width: 11.5rem; height: auto; }
+.bf-chooser-main { max-width: 74.5rem; margin-inline: auto; padding: clamp(2rem, 5vw, 4.75rem) 1.25rem 4rem; }
+.bf-chooser h1, .bf-chooser h2 {
+  margin: 0;
+  color: #203544;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.06;
+}
+.bf-chooser h1 { font-size: clamp(2.7rem, 5.1vw, 4.75rem); }
+.bf-chooser-intro { margin: .85rem 0 0; color: #46585d; font-size: 1.06rem; line-height: 1.6; }
+.bf-chooser-intro strong { font-weight: 600; }
+.bf-chooser-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 2.8vw, 2.4rem); margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+.bf-chooser-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #c9cfc8;
+  color: inherit;
+  text-decoration: none;
+}
+.bf-chooser-card:hover { border-color: #226265; }
+.wp-site-blocks .bf-chooser-card:focus-visible { outline: 3px solid #12646a; outline-offset: 4px; }
+.bf-chooser-preview { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border-bottom: 1px solid #d7dad2; }
+.bf-chooser-details { flex: 1; display: flex; flex-direction: column; align-items: start; padding: clamp(1.15rem, 2.3vw, 2rem); }
+.bf-chooser-label { margin: 0 0 .65rem; color: #185a60; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.bf-chooser h2 { font-size: clamp(1.9rem, 3vw, 2.85rem); }
+.bf-chooser-description { margin: .75rem 0 1.4rem; color: #46585d; line-height: 1.5; }
+.bf-chooser-open { margin-top: auto; color: #14595e; font-weight: 700; }
+.bf-chooser-open span { padding-left: .35rem; }
+.bf-chooser-card:hover .bf-chooser-open { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 650px) {
+  .bf-chooser-grid { grid-template-columns: 1fr; }
+  .bf-chooser-brand img { width: 9rem; }
+}

@@ -5,6 +5,11 @@
 
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/quote.php';
+require_once __DIR__ . '/design-review.php';
+require_once __DIR__ . '/review-routes.php';
+if ( is_admin() ) {
+	require_once __DIR__ . '/design-review-admin.php';
+}
 
 add_filter( 'render_block_core/group', static function ( $html, $block ) {
 	if ( ! in_array( 'bf-hero-section', wp_parse_list( $block['attrs']['className'] ?? '' ), true )
@@ -58,7 +63,7 @@ function blackfin_phone_link( $class, $icon_size = 0 ) {
 add_filter( 'render_block_core/html', static function ( $html ) {
 	if ( ! str_contains( $html, 'bf-nav-' ) || str_contains( $html, 'tel:' )
 		|| ! get_option( 'blackfin_phone_pending', true )
-		|| ! in_array( wp_get_environment_type(), array( 'local', 'development', 'staging' ), true ) ) {
+		|| ! blackfin_review_environment() ) {
 		return $html;
 	}
 	$slots = array(
@@ -79,6 +84,19 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'assets/site.css' );
 	add_editor_style( 'assets/project-home.css' );
+	add_editor_style( 'assets/design-chooser.css' );
+} );
+
+function blackfin_is_project_review_page() {
+	return is_page() && 2 === blackfin_review_variant()
+		&& ! is_page_template( array( 'project-home', 'project-home.html' ) );
+}
+
+add_filter( 'body_class', static function ( $classes ) {
+	if ( blackfin_is_project_review_page() ) {
+		$classes[] = 'bf-review-project-page';
+	}
+	return $classes;
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
@@ -86,6 +104,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
 	if ( is_page_template( array( 'project-home', 'project-home.html' ) ) ) {
 		wp_enqueue_style( 'blackfin-project-home', get_theme_file_uri( 'assets/project-home.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/project-home.css' ) );
+	}
+	if ( blackfin_is_project_review_page() ) {
+		wp_enqueue_style( 'blackfin-project-pages', get_theme_file_uri( 'assets/project-pages.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/project-pages.css' ) );
+	}
+	if ( is_page_template( array( 'design-chooser', 'design-chooser.html' ) ) ) {
+		wp_enqueue_style( 'blackfin-design-chooser', get_theme_file_uri( 'assets/design-chooser.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/design-chooser.css' ) );
 	}
 	wp_enqueue_script( 'blackfin', get_theme_file_uri( 'assets/site.js' ), array(), filemtime( $theme . '/assets/site.js' ), true );
 } );
@@ -109,7 +133,7 @@ add_action( 'wp_head', function () {
 	if ( $description ) {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
 	}
-	if ( is_front_page() ) {
+	if ( is_front_page() && ! blackfin_review_active() ) {
 		$business = array(
 			'@context' => 'https://schema.org',
 			'@type' => 'GeneralContractor',

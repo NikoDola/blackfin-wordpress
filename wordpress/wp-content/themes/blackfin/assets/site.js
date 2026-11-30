@@ -101,7 +101,9 @@
   }
 
   const parallax = new Map();
-  for (const layer of document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer')) {
+  const layers = document.body.classList.contains('bf-review-project-page')
+    ? [] : document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer');
+  for (const layer of layers) {
     const section = layer.closest('.bf-feature-section, .bf-hero-section');
     if (!section) continue;
     if (!parallax.has(section)) parallax.set(section, []);

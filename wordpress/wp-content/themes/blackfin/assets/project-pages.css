@@ -1,0 +1,229 @@
+/* Project Home's companion pages use the saved WordPress content and shared form. */
+.bf-review-project-page {
+  --project-ink: #203544;
+  --project-paper: #f6f4ed;
+  --project-teal: #145e62;
+  --project-body: #47595e;
+  --project-line: #c4c9c3;
+  --project-serif: Georgia, "Times New Roman", serif;
+  --project-gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100% - 80rem) / 2));
+  color: var(--project-ink);
+}
+.bf-review-project-page .bf-nav-header {
+  background: var(--project-ink);
+  border-bottom: 1px solid #52636b;
+  box-shadow: none;
+}
+.bf-review-project-page main {
+  padding-top: var(--bf-header-height, 5.25rem);
+  background: var(--project-paper);
+}
+.bf-review-project-page main [id] { scroll-margin-top: calc(var(--bf-header-height, 5.25rem) + .75rem); }
+.bf-review-project-page main :is(h1, h2, h3) {
+  color: var(--project-ink);
+  font-family: var(--project-serif);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.bf-review-project-page main :is(h1, .bf-hero-headline) {
+  max-width: 18ch;
+  font-size: clamp(2.65rem, 5.2vw, 5.3rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
+}
+.bf-review-project-page main h2 {
+  font-size: clamp(2rem, 3.5vw, 3.65rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.bf-review-project-page main h3 {
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  line-height: 1.2;
+}
+.bf-review-project-page :is(.bf-detail-location, .bf-gallery-tag, .bf-commercial-tag, .bf-feature-tag) {
+  color: var(--project-teal);
+  font: 700 .78rem/1.4 Arial, Helvetica, sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.bf-review-project-page main :is(.bf-hero-subheadline, .bf-detail-intro, .bf-feature-body, .bf-detail-body) {
+  max-width: 54ch;
+  color: var(--project-body);
+  line-height: 1.6;
+}
+.bf-review-project-page main :is(.wp-block-button__link, input[type="submit"], button.bf-button-btn),
+.bf-review-project-page main .bf-quote-ninja .submit-wrap .nf-element {
+  min-height: 46px;
+  padding: .8rem 1.35rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--project-teal);
+  color: white;
+  font: 700 .92rem/1.25 Arial, Helvetica, sans-serif;
+  box-shadow: none;
+}
+.bf-review-project-page main :is(.wp-block-button__link, input[type="submit"], button.bf-button-btn):hover,
+.bf-review-project-page main .bf-quote-ninja .submit-wrap .nf-element:hover {
+  background: #104b4e;
+  color: white;
+}
+.bf-review-project-page main .bf-button-lightOutline > a {
+  padding-inline: .15rem;
+  color: var(--project-ink);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.bf-review-project-page main .bf-button-lightOutline > a:hover { color: var(--project-teal); background: transparent; }
+
+/* Preserve the overview carousel's editable slides, links and keyboard controls. */
+.bf-review-project-page .bf-hero-section {
+  padding: clamp(2rem, 4.5vw, 4.5rem) var(--project-gutter) clamp(1.2rem, 3vw, 2.4rem);
+  background: var(--project-paper);
+}
+.bf-review-project-page .bf-hero-section .bf-hero-slide:first-child:not([hidden]),
+.bf-review-project-page .bf-hero-section[data-ready="true"] .bf-hero-slide:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  overflow: visible;
+}
+.bf-review-project-page .bf-hero-section .bf-hero-bgLayer {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 2;
+  width: 100%;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  will-change: auto;
+}
+.bf-review-project-page .bf-hero-section .bf-hero-bgImg img { animation: none; }
+.bf-review-project-page .bf-hero-overlay { display: none; }
+.bf-review-project-page .bf-hero-content {
+  grid-area: 1 / 1;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0;
+  text-align: left;
+}
+.bf-review-project-page .bf-hero-contentInner { align-items: flex-start; gap: 1.1rem; }
+.bf-review-project-page main .bf-hero-headline { filter: none; }
+.bf-review-project-page main .bf-hero-subheadline { font-size: clamp(1rem, 1.3vw, 1.18rem); }
+.bf-review-project-page .bf-hero-ctaRow {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: .5rem 1.2rem;
+}
+.bf-review-project-page .bf-hero-section[data-ready="true"] .bf-hero-controls {
+  width: fit-content;
+  max-width: 100%;
+  margin: .7rem 0 0 auto;
+  padding: 0;
+}
+.bf-review-project-page :is(.bf-hero-prevBtn, .bf-hero-nextBtn) {
+  border: 1px solid var(--project-line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--project-ink);
+}
+.bf-review-project-page :is(.bf-hero-prevBtn, .bf-hero-nextBtn):hover { background: #e8e7df; }
+.bf-review-project-page .bf-hero-dots .bf-hero-dot { background-color: #929c99; }
+.bf-review-project-page .bf-hero-dots .bf-hero-dot[aria-current="true"] { background-color: var(--project-teal); }
+.bf-review-project-page .bf-hero-pause { color: var(--project-ink); }
+
+/* A common left edge for project photography, service lists and the quote form. */
+.bf-review-project-page main :is(.container, .bf-detail-wrap, .bf-feature-inner) {
+  width: auto;
+  max-width: none;
+  margin-inline: var(--project-gutter);
+  padding-inline: 0;
+}
+.bf-review-project-page :is(.bf-detail-hero, .bf-contact-pageHero) {
+  padding-block: clamp(2.2rem, 5vw, 5rem);
+  color: var(--project-ink);
+  background: var(--project-paper);
+}
+.bf-review-project-page .bf-detail-split {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 5rem);
+}
+.bf-review-project-page .bf-detail-photo { aspect-ratio: 1.48; border-radius: 0; }
+.bf-review-project-page :is(.bf-res-servicesSection, .bf-commercial-servicesSection, .bf-gallery-section, .bf-detail-section, .bf-feature-section, .bf-quote-section) {
+  padding-block: clamp(2.5rem, 5vw, 5.5rem);
+  background: #fff;
+}
+.bf-review-project-page :is(.bf-res-grid, .bf-commercial-grid, .bf-quote-layout) { max-width: none; }
+.bf-review-project-page :is(.bf-commercial-header, .bf-gallery-header, .bf-quote-header) {
+  margin-bottom: clamp(1.5rem, 3vw, 2.8rem);
+  text-align: left;
+}
+.bf-review-project-page :is(.bf-res-card, .bf-commercial-card, .bf-scope-item, .bf-quote-infoCard) {
+  border: 0;
+  border-top: 1px solid var(--project-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 1.1rem 0 0;
+  box-shadow: none;
+}
+.bf-review-project-page main :is(.bf-res-groupTitle, .bf-res-groupTitleSecondary, .bf-commercial-cardTitle) {
+  padding-left: 0;
+  border: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+.bf-review-project-page main :is(.bf-res-list li, .bf-commercial-list li) { color: var(--project-body); font-size: 1rem; }
+.bf-review-project-page main :is(.bf-res-list li, .bf-commercial-list li, .bf-feature-list li)::before {
+  width: .7rem;
+  height: 1px;
+  border-radius: 0;
+  background: var(--project-teal);
+}
+.bf-review-project-page :is(.bf-service-links, .bf-detail-band, .bf-feature-section) { background: var(--project-paper); }
+.bf-review-project-page .bf-detail-aside { border-color: var(--project-line); }
+.bf-review-project-page :is(.bf-service-linkrow a, .bf-detail-link a, .bf-quote-phone, .bf-policy a) { color: var(--project-teal); }
+.bf-review-project-page .bf-area-list li { border-color: var(--project-line); border-radius: 0; }
+.bf-review-project-page .bf-feature-imageWrap { border-radius: 0; box-shadow: none; }
+.bf-review-project-page .bf-feature-imageParallax { inset: 0; will-change: auto; }
+.bf-review-project-page .bf-feature-list { color: var(--project-body); }
+.bf-review-project-page .bf-gallery-grid { gap: clamp(1.3rem, 2.5vw, 2.5rem); }
+.bf-review-project-page .bf-gallery-item .bf-gallery-img img { width: 100%; border-radius: 0; }
+.bf-review-project-page .bf-gallery-img figcaption {
+  color: var(--project-ink);
+  font: 400 clamp(1.1rem, 1.5vw, 1.5rem)/1.3 var(--project-serif);
+  text-align: left;
+}
+.bf-review-project-page .bf-contact-pageHero { padding-inline: var(--project-gutter); text-align: left; }
+.bf-review-project-page .bf-quote-formPanel {
+  border: 1px solid var(--project-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.bf-review-project-page .bf-quote-infoIcon { color: var(--project-teal); background: var(--project-paper); border-radius: 0; }
+.bf-review-project-page .bf-quote-formPanel :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { border-radius: 2px; }
+.bf-review-project-page.privacy-policy .entry-content {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.bf-review-project-page .bf-policy { width: auto; padding: 0; }
+
+@media (max-width: 800px) {
+  .bf-review-project-page .bf-hero-section .bf-hero-slide:first-child:not([hidden]),
+  .bf-review-project-page .bf-hero-section[data-ready="true"] .bf-hero-slide:not([hidden]),
+  .bf-review-project-page .bf-detail-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .bf-review-project-page .bf-hero-section .bf-hero-bgLayer { grid-area: 2 / 1; aspect-ratio: 1.7; }
+  .bf-review-project-page .bf-detail-photo { aspect-ratio: 1.7; }
+  .bf-review-project-page main :is(h1, .bf-hero-headline) { font-size: clamp(2.6rem, 7.5vw, 3.9rem); }
+}
+@media (max-width: 560px) {
+  .bf-review-project-page .bf-gallery-section .bf-gallery-grid { grid-template-columns: 1fr; }
+  .bf-review-project-page .bf-hero-section[data-ready="true"] .bf-hero-controls { margin-inline: auto; }
+}

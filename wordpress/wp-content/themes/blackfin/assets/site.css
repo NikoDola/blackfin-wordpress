@@ -75,9 +75,9 @@ img {
 }
 
 .bf-nav-inner {
-  max-width: 1280px;
+  max-width: 90rem;
   margin: 0 auto;
-  padding: 0 16px;
+  padding-inline: clamp(1rem, 5vw, 5rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -89,6 +89,37 @@ img {
   align-items: center;
   gap: 12px;
   text-decoration: none;
+}
+
+.bf-nav-brandLink {
+  flex: none;
+  width: clamp(9rem, 13vw, 11rem);
+  min-height: 44px;
+  padding: .35rem .65rem;
+  border-radius: 3px;
+  background: #faf9f4;
+}
+.bf-nav-brandLink img { display: block; width: 100%; height: auto; }
+.bf-nav-compare {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: .65rem;
+  color: #e3eef0;
+  font: 500 .8rem/1.3 Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.bf-nav-compare:hover { color: #fff; }
+@media (min-width: 768px) {
+  .wp-site-blocks .bf-nav-menuWrap {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 }
 
 .bf-nav-logoImage {
@@ -1801,6 +1832,17 @@ img {
 @media (min-width: 768px) and (max-width: 1050px) {
   .bf-nav-desktopActions { flex: none; gap: .375rem; }
   .bf-nav-header nav.bf-nav-desktopNav .wp-block-navigation-item a.wp-block-navigation-item__content { padding-inline: .55rem; }
+}
+@media (min-width: 768px) and (max-width: 1150px) {
+  .wp-site-blocks .bf-nav-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: .125rem;
+  }
+  .bf-nav-inner .bf-nav-logo { grid-area: 1 / 1; }
+  .bf-nav-inner .bf-nav-desktopActions { grid-area: 1 / 2; justify-self: end; }
+  .bf-nav-inner .bf-nav-menuWrap { grid-area: 2 / 1 / 3 / -1; }
+  .bf-nav-header { padding-block: .5rem; }
 }
 @media (max-width: 900px) {
   .bf-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
