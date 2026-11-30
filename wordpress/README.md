@@ -6,11 +6,17 @@ The [Blackfin block theme](wp-content/themes/blackfin/) contains the templates, 
 
 ## Homepage design review
 
-The local client preview opens at the [design chooser](http://127.0.0.1:8896/). Template 1 opens the existing slideshow at `/template-1/home/`. Template 2 opens Project Home at `/template-2/home/`. Navigation keeps the chosen design as you visit other pages. For example, you can compare `/template-1/residential/` and `/template-2/residential/` in separate tabs. The two addresses read the same Residential page in WordPress. Both designs also use the same editable quote form. The logo returns to the selected design’s homepage, and **Compare designs** returns to the chooser.
+Run `npm run dev` from the repository root to open the [local design chooser](http://localhost:8881/). Choose [Original Home](http://localhost:8881/template-1/home/), [Project Home](http://localhost:8881/template-2/home/) or [Editorial Home](http://localhost:8881/template-3/home/). The designs share the same WordPress service pages and quote form. Each keeps its own navigation and design as you browse. The logo returns to the selected homepage, and **Compare designs** returns to the chooser.
 
-On the development WordPress site with the Blackfin rebuild already active, upload the [Blackfin 1.4.0 theme ZIP](../ui-review/2026-11-29-blackfin-theme-1.4.0.zip) under **Appearance → Themes → Add Theme → Upload Theme** and replace the installed Blackfin version. If the chooser is already enabled, the new routes work with that setting. For a first installation, select **Appearance → Design previews → Enable homepage chooser**. To return to the previous homepage, use **Restore previous homepage** on the same screen.
+After installing version 1.5.0 of the [Blackfin theme](wp-content/themes/blackfin/) on an existing development installation, select **Appearance → Design previews → Add new design previews** to register Editorial Home. For a first installation, select **Enable homepage chooser**. To return to the previous homepage, use **Restore previous homepage** on the same screen.
 
 The command-line equivalents, run against the development WordPress installation, are `wp eval-file /path/to/blackfin-content/setup-design-review.php` and `wp eval-file /path/to/blackfin-content/setup-design-review.php restore`. Setup records the previous homepage, reuses review pages on subsequent runs and preserves unrelated pages at conflicting URLs.
+
+### Shared homepage and logo
+
+Original Home and Editorial Home display the same saved WordPress homepage, including its slideshow, service summaries, project photographs, residential and commercial links, and quote form. Edit that page once to update both previews.
+
+All templates use the horizontal Blackfin Construction & Painting SVG. Use the transparent white version over dark headers, hero images and dark footers, and the original navy artwork on light surfaces. The theme renders both through `blackfin_horizontal_logo()`.
 
 ## Amanda’s review copy
 

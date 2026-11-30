@@ -14,20 +14,25 @@ function blackfin_design_review_screen() {
 	<div class="wrap">
 		<h1>Design previews</h1>
 		<?php if ( $active ) : ?>
-			<p>The development homepage lets visitors choose between two designs.</p>
+			<p>The development homepage presents the available website designs.</p>
 			<ul>
 				<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Open the homepage chooser</a></li>
-				<li><a href="<?php echo esc_url( get_permalink( $review['original'] ) ); ?>">Preview Template 1 · Original Home</a></li>
-				<li><a href="<?php echo esc_url( get_permalink( $review['project'] ) ); ?>">Preview Template 2 · Project Home</a></li>
+				<?php foreach ( blackfin_review_designs() as $number => $design ) : ?>
+					<?php if ( ! empty( $review[ $design['role'] ] ) ) : ?>
+						<li><a href="<?php echo esc_url( get_permalink( $review[ $design['role'] ] ) ); ?>">Preview Template <?php echo (int) $number; ?> · <?php echo esc_html( $design['title'] ); ?></a></li>
+					<?php endif; ?>
+				<?php endforeach; ?>
 			</ul>
 		<?php else : ?>
-			<p>Let visitors choose Original Home or Project Home. Each preview keeps its design through the service pages and quote form. Edit the page content once for both previews.</p>
+			<p>Let visitors explore the available designs with shared page content and a working quote form.</p>
 		<?php endif; ?>
 		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 			<input type="hidden" name="action" value="blackfin_change_design_review">
-			<input type="hidden" name="review_mode" value="<?php echo $active ? 'restore' : 'enable'; ?>">
 			<?php wp_nonce_field( 'blackfin_change_design_review' ); ?>
-			<?php submit_button( $active ? 'Restore previous homepage' : 'Enable homepage chooser' ); ?>
+			<?php if ( $active && array_diff( array_column( blackfin_review_designs(), 'role' ), array_keys( $review ) ) ) : ?>
+				<button class="button button-primary" name="review_mode" value="enable">Add new design previews</button>
+			<?php endif; ?>
+			<p class="submit"><button class="button button-primary" name="review_mode" value="<?php echo $active ? 'restore' : 'enable'; ?>"><?php echo $active ? 'Restore previous homepage' : 'Enable homepage chooser'; ?></button></p>
 		</form>
 	</div>
 	<?php

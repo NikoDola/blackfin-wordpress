@@ -17,8 +17,7 @@ $locations = blackfin_service_areas();
 			<div class="wp-block-group bf-footer-brand">
 				<!-- wp:group {"className":"bf-footer-brandRow","layout":{"type":"default"}} -->
 				<div class="wp-block-group bf-footer-brandRow">
-					<!-- wp:site-logo {"width":52,"isLink":false,"shouldSyncIcon":false,"className":"bf-footer-logoImage"} /-->
-					<!-- wp:paragraph --><p><strong class="bf-footer-brandName">Blackfin</strong><br><span class="bf-footer-brandSub">Construction &amp; Painting</span></p><!-- /wp:paragraph -->
+					<!-- wp:html --><a href="<?php echo esc_url( blackfin_review_home_url() ); ?>" aria-label="Blackfin Construction &amp; Painting home"><?php echo blackfin_horizontal_logo( ! blackfin_is_interiors() ); ?></a><!-- /wp:html -->
 				</div>
 				<!-- /wp:group -->
 				<!-- wp:paragraph {"className":"bf-footer-brandDesc"} -->

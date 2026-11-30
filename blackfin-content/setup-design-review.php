@@ -15,5 +15,9 @@ $review = 'restore' === $action ? blackfin_restore_design_review() : blackfin_se
 if ( is_wp_error( $review ) ) {
 	WP_CLI::error( $review->get_error_message() );
 }
-WP_CLI::success( sprintf( 'Reading homepage ID %d. Original source ID %d. Template 1 ID %d. Template 2 ID %d. Chooser ID %d.',
-	get_option( 'page_on_front' ), $review['source'], $review['original'], $review['project'], $review['chooser'] ) );
+WP_CLI::success( sprintf( 'Reading homepage ID %d. Original source ID %d. Chooser ID %d.', get_option( 'page_on_front' ), $review['source'], $review['chooser'] ) );
+foreach ( blackfin_review_designs() as $number => $design ) {
+	if ( ! empty( $review[ $design['role'] ] ) ) {
+		WP_CLI::log( sprintf( 'Template %d: %s', $number, get_permalink( $review[ $design['role'] ] ) ) );
+	}
+}

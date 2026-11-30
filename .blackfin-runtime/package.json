@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "dev": "studio start --path ../wordpress"
+  },
   "dependencies": {
     "wp-studio": "2.3.1"
   }

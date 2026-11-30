@@ -46,3 +46,6 @@
   .bf-chooser-grid { grid-template-columns: 1fr; }
   .bf-chooser-brand img { width: 9rem; }
 }
+@media (min-width: 960px) {
+  .bf-chooser-grid { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+}

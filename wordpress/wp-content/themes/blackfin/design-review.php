@@ -1,6 +1,14 @@
 <?php
 /** Development-site review pages and their links. */
 
+function blackfin_review_designs() {
+	return array(
+		1 => array( 'role' => 'original', 'title' => 'Original Home', 'template' => '', 'description' => 'A full-width slideshow introduces Blackfin’s services.' ),
+		2 => array( 'role' => 'project', 'title' => 'Project Home', 'template' => 'project-home', 'description' => 'A finished kitchen opens the page, followed by a gallery of Blackfin’s work.' ),
+		3 => array( 'role' => 'interiors', 'title' => 'Editorial Home', 'template' => 'interiors-home', 'description' => 'Blackfin’s construction and painting work with full-screen photography and an editorial layout.' ),
+	);
+}
+
 function blackfin_review_environment() {
 	$host = strtolower( trim( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '[].' ) );
 	if ( in_array( $host, array( 'blackfincon.com', 'www.blackfincon.com' ), true ) ) {
@@ -22,11 +30,12 @@ add_filter( 'document_title_parts', function ( $parts ) {
 		return $parts;
 	}
 	$review = get_option( 'blackfin_design_review' );
-	$titles = array(
-		$review['chooser'] => 'Home design chooser',
-		$review['original'] => 'Template 1 · Original Home',
-		$review['project'] => 'Template 2 · Project Home',
-	);
+	$titles = array( $review['chooser'] => 'Website design chooser' );
+	foreach ( blackfin_review_designs() as $number => $design ) {
+		if ( ! empty( $review[ $design['role'] ] ) ) {
+			$titles[ $review[ $design['role'] ] ] = sprintf( 'Template %d · %s', $number, $design['title'] );
+		}
+	}
 	$id = get_queried_object_id();
 	if ( isset( $titles[ $id ] ) ) {
 		$parts['title'] = $titles[ $id ];
@@ -43,7 +52,8 @@ add_shortcode( 'blackfin_original_home', function () {
 	global $post;
 	static $rendering = false;
 	$review = get_option( 'blackfin_design_review', array() );
-	if ( $rendering || empty( $review['original'] ) || get_queried_object_id() !== (int) $review['original'] ) {
+	$homes = array_filter( array( (int) ( $review['original'] ?? 0 ), (int) ( $review['interiors'] ?? 0 ) ) );
+	if ( $rendering || ! in_array( get_queried_object_id(), $homes, true ) ) {
 		return '';
 	}
 	$source = get_post( (int) $review['source'] );
@@ -72,8 +82,9 @@ add_action( 'template_redirect', function () {
 	}
 	$review = get_option( 'blackfin_design_review' );
 	$current = get_queried_object_id();
-	foreach ( array( 'original', 'project' ) as $role ) {
-		if ( $current === (int) $review[ $role . '_parent' ] ) {
+	foreach ( blackfin_review_designs() as $design ) {
+		$role = $design['role'];
+		if ( ! empty( $review[ $role . '_parent' ] ) && $current === (int) $review[ $role . '_parent' ] ) {
 			wp_safe_redirect( get_permalink( $review[ $role ] ), 302 );
 			exit;
 		}
@@ -116,13 +127,15 @@ function blackfin_prepare_design_pages() {
 		return new WP_Error( 'review_source', 'The original Home record must be a published, public WordPress page.' );
 	}
 
-	$pages = array(
-		'original_parent' => array( 'template-1', 'Template 1', '', '', '' ),
-		'project_parent'  => array( 'template-2', 'Template 2', '', '', '' ),
-		'original'        => array( 'template-1/home', 'Home', 'original_parent', '', '<!-- wp:shortcode -->[blackfin_original_home]<!-- /wp:shortcode -->' ),
-		'project'         => array( 'template-2/home', 'Home', 'project_parent', 'project-home', '' ),
-		'chooser'         => array( 'design-review', 'Choose a homepage design', '', 'design-chooser', '' ),
-	);
+	$pages = array();
+	foreach ( blackfin_review_designs() as $number => $design ) {
+		$role = $design['role'];
+		$slug = 'template-' . $number;
+		$pages[ $role . '_parent' ] = array( $slug, 'Template ' . $number, '', '', '' );
+		$content = 'original' === $role ? '<!-- wp:shortcode -->[blackfin_original_home]<!-- /wp:shortcode -->' : '';
+		$pages[ $role ] = array( $slug . '/home', 'Home', $role . '_parent', $design['template'], $content );
+	}
+	$pages['chooser'] = array( 'design-review', 'Choose a homepage design', '', 'design-chooser', '' );
 	// Validate every requested address first, including pages from an interrupted earlier run.
 	foreach ( $pages as $role => list( $path, $title, $parent, $template ) ) {
 		$page = get_page_by_path( $path, OBJECT, array( 'page', 'attachment' ) );

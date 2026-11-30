@@ -7,6 +7,11 @@ require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/quote.php';
 require_once __DIR__ . '/design-review.php';
 require_once __DIR__ . '/review-routes.php';
+
+function blackfin_horizontal_logo( $on_dark = false ) {
+	$file = $on_dark ? 'logo_blackfin-horizontal-white.svg' : 'logo_blackfin-horizontal.svg';
+	return sprintf( '<img src="%s" width="184" height="50" alt="Blackfin Construction &amp; Painting">', esc_url( get_theme_file_uri( 'assets/' . $file ) ) );
+}
 if ( is_admin() ) {
 	require_once __DIR__ . '/design-review-admin.php';
 }
@@ -92,7 +97,47 @@ function blackfin_is_project_review_page() {
 		&& ! is_page_template( array( 'project-home', 'project-home.html' ) );
 }
 
+function blackfin_is_interiors() {
+	return 3 === blackfin_review_variant() || is_page_template( array( 'interiors-home', 'interiors-home.html' ) );
+}
+
+// Adapt the saved homepage blocks without duplicating service copy or project photos.
+add_filter( 'render_block_core/group', static function ( $html, $block ) {
+	$classes = wp_parse_list( $block['attrs']['className'] ?? '' );
+	if ( ! is_page_template( array( 'interiors-home', 'interiors-home.html' ) ) ) {
+		return $html;
+	}
+	if ( in_array( 'bf-gallery-featured', $classes, true ) ) {
+		$section = new WP_HTML_Tag_Processor( $html );
+		if ( $section->next_tag( 'section' ) && ! $section->get_attribute( 'id' ) ) {
+			$section->set_attribute( 'id', 'selected-work' );
+		}
+		return $section->get_updated_html();
+	}
+	if ( ! in_array( 'bf-directory-card', $classes, true ) ) {
+		return $html;
+	}
+	$link = new WP_HTML_Tag_Processor( $html );
+	if ( ! $link->next_tag( 'a' ) ) {
+		return $html;
+	}
+	$slug = basename( untrailingslashit( (string) wp_parse_url( $link->get_attribute( 'href' ), PHP_URL_PATH ) ) );
+	$icons = array( 'new-construction-and-additions' => 'plan', 'remodeling' => 'joinery', 'interior-painting' => 'swatches', 'exterior-painting' => 'facade' );
+	return preg_replace( '~<figure\b[^>]*class="[^"]*\bbf-directory-photo\b[^"]*"[^>]*>.*?</figure>~s', blackfin_icon( $icons[ $slug ] ?? 'plan', 32 ), $html, 1 );
+}, 20, 2 );
+
+add_filter( 'render_block_data', static function ( $block ) {
+	if ( 'core/template-part' === $block['blockName'] && blackfin_is_interiors()
+		&& in_array( $block['attrs']['slug'] ?? '', array( 'header', 'footer' ), true ) ) {
+		$block['attrs']['slug'] = 'interiors-' . $block['attrs']['slug'];
+	}
+	return $block;
+} );
+
 add_filter( 'body_class', static function ( $classes ) {
+	if ( blackfin_is_interiors() ) {
+		$classes[] = 'bf-interiors';
+	}
 	if ( blackfin_is_project_review_page() ) {
 		$classes[] = 'bf-review-project-page';
 	}
@@ -102,6 +147,10 @@ add_filter( 'body_class', static function ( $classes ) {
 add_action( 'wp_enqueue_scripts', function () {
 	$theme = get_stylesheet_directory();
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
+	if ( blackfin_is_interiors() ) {
+		wp_enqueue_style( 'blackfin-interiors', get_theme_file_uri( 'assets/interiors.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/interiors.css' ) );
+		wp_enqueue_script( 'blackfin-interiors', get_theme_file_uri( 'assets/interiors.js' ), array(), filemtime( $theme . '/assets/interiors.js' ), true );
+	}
 	if ( is_page_template( array( 'project-home', 'project-home.html' ) ) ) {
 		wp_enqueue_style( 'blackfin-project-home', get_theme_file_uri( 'assets/project-home.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/project-home.css' ) );
 	}
@@ -161,8 +210,9 @@ add_shortcode( 'blackfin_reviews', function () {
 
 // Template parts can render Shortcode blocks outside the normal page-content filters.
 add_filter( 'render_block_core/shortcode', static function ( $html, $block ) {
-	if ( '[blackfin_reviews]' === trim( $block['innerHTML'] ?? '' ) ) {
-		return do_shortcode( '[blackfin_reviews]' );
+	$shortcode = trim( $block['innerHTML'] ?? '' );
+	if ( '[blackfin_reviews]' === $shortcode || ( '[blackfin_original_home]' === $shortcode && is_page_template( array( 'interiors-home', 'interiors-home.html' ) ) ) ) {
+		return do_shortcode( $shortcode );
 	}
 	return $html;
 }, 10, 2 );

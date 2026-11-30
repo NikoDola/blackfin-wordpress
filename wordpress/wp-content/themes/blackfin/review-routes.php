@@ -11,20 +11,22 @@ function blackfin_review_variant() {
 	}
 	$review = get_option( 'blackfin_design_review' );
 	$id = get_queried_object_id();
-	if ( $id === (int) $review['original'] ) {
-		return 1;
+	foreach ( blackfin_review_designs() as $number => $design ) {
+		if ( ! empty( $review[ $design['role'] ] ) && $id === (int) $review[ $design['role'] ] ) {
+			return $number;
+		}
 	}
-	return $id === (int) $review['project'] ? 2 : 0;
+	return 0;
 }
 
 function blackfin_review_home_url() {
 	$variant = blackfin_review_variant();
 	$review = get_option( 'blackfin_design_review', array() );
-	return $variant ? get_permalink( $review[ 1 === $variant ? 'original' : 'project' ] ) : home_url( '/' );
+	return $variant ? get_permalink( $review[ blackfin_review_designs()[ $variant ]['role'] ] ) : home_url( '/' );
 }
 
 function blackfin_review_target_page( $path ) {
-	if ( preg_match( '~^(?:template-[12]|wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|index\.php|feed)(?:/|$)~i', $path ) ) {
+	if ( preg_match( '~^(?:template-[0-9]+|wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|index\.php|feed)(?:/|$)~i', $path ) ) {
 		return null;
 	}
 	$page = get_page_by_path( $path, OBJECT, array( 'page' ) );
@@ -38,13 +40,16 @@ function blackfin_review_target_page( $path ) {
 // Add only private query state here; a visitor cannot select a design via a shared cookie or query variable.
 add_action( 'parse_request', function ( $request ) {
 	$path = preg_replace( '~^index\.php/~', '', $request->request );
-	if ( ! preg_match( '~^template-([12])/(.+?)/?$~', $path, $matches ) || ! blackfin_review_active()
+	if ( ! preg_match( '~^template-([1-9][0-9]*)/(.+?)/?$~', $path, $matches ) || ! blackfin_review_active()
 		|| isset( $request->query_vars['rest_route'] ) || is_admin() ) {
 		return;
 	}
 	$variant = (int) $matches[1];
 	$review = get_option( 'blackfin_design_review' );
-	$role = 1 === $variant ? 'original' : 'project';
+	$role = blackfin_review_designs()[ $variant ]['role'] ?? '';
+	if ( ! $role || empty( $review[ $role ] ) ) {
+		return;
+	}
 	// An existing page inside the branch, including its real Home, keeps WordPress's normal query.
 	$native = get_page_by_path( $path, OBJECT, array( 'page' ) );
 	if ( $native ) {
@@ -91,6 +96,7 @@ function blackfin_review_url( $url ) {
 	}
 	$review = get_option( 'blackfin_design_review' );
 	$home = home_url( '/' );
+	$role = blackfin_review_designs()[ $variant ]['role'];
 	$parsed = wp_parse_url( $address );
 	if ( ! $parsed || ( isset( $parsed['scheme'] ) && ! in_array( strtolower( $parsed['scheme'] ), array( 'https', 'http' ), true ) ) ) {
 		return $url;
@@ -98,7 +104,7 @@ function blackfin_review_url( $url ) {
 	if ( ! isset( $parsed['host'] ) && '/' !== $url[0] ) {
 		// Resolve relative links against the source page's normal permalink, as on the original site.
 		$current = get_queried_object_id();
-		$base = in_array( $current, array( (int) $review['original'], (int) $review['project'] ), true ) ? $home : get_permalink( $current );
+		$base = $current === (int) $review[ $role ] ? $home : get_permalink( $current );
 		$parsed = wp_parse_url( WP_Http::make_absolute_url( $url, $base ) );
 	}
 	$origin = wp_parse_url( $home );
@@ -141,7 +147,6 @@ function blackfin_review_url( $url ) {
 		}
 	}
 
-	$role = 1 === $variant ? 'original' : 'project';
 	if ( ! $page || in_array( $page->ID, array( (int) $review['source'], (int) $review['chooser'] ), true ) ) {
 		$target = get_permalink( $review[ $role ] );
 	} elseif ( 'project-home-preview' === $page->post_name && in_array( get_page_template_slug( $page ), array( 'project-home', 'project-home.html' ), true ) ) {

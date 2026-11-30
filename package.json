@@ -1,0 +1,7 @@
+{
+  "name": "blackfin-wordpress",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix .blackfin-runtime run dev --"
+  }
+}

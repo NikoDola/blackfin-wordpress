@@ -13,7 +13,7 @@ $home_link = blackfin_review_home_url();
 	<!-- wp:group {"className":"bf-nav-inner","layout":{"type":"default"}} -->
 	<div class="wp-block-group bf-nav-inner">
 		<!-- wp:html -->
-		<a class="bf-nav-logo bf-nav-brandLink" href="<?php echo esc_url( $home_link ); ?>" aria-label="Blackfin Construction &amp; Painting home"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/logo_blackfin-horizontal.svg' ) ); ?>" width="1393" height="379" alt="Blackfin Construction &amp; Painting"></a>
+		<a class="bf-nav-logo bf-nav-brandLink" href="<?php echo esc_url( $home_link ); ?>" aria-label="Blackfin Construction &amp; Painting home"><?php echo blackfin_horizontal_logo( true ); ?></a>
 		<!-- /wp:html -->
 		<!-- wp:html -->
 		<button type="button" class="bf-nav-hamburger" data-menu-toggle aria-controls="blackfin-primary-nav" aria-expanded="false" aria-label="Open menu"><?php echo blackfin_icon( 'menu', 24 ) . blackfin_icon( 'close', 24 ); ?></button>

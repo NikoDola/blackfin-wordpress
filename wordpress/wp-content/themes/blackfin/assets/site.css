@@ -95,9 +95,7 @@ img {
   flex: none;
   width: clamp(9rem, 13vw, 11rem);
   min-height: 44px;
-  padding: .35rem .65rem;
-  border-radius: 3px;
-  background: #faf9f4;
+  background: transparent;
 }
 .bf-nav-brandLink img { display: block; width: 100%; height: auto; }
 .bf-nav-compare {
