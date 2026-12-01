@@ -1,9 +1,4 @@
 /* The alternate homepage uses the same navigation and footer as the other pages. */
-.wp-site-blocks:has(.bf-project-home) .bf-nav-header {
-  background: #203544;
-  border-bottom: 1px solid #52636b;
-  box-shadow: none;
-}
 .wp-site-blocks:has(.bf-project-home) .bf-nav-logoText { display: block; }
 .bf-project-home {
   --project-ink: #203544;
@@ -90,7 +85,7 @@
 .bf-project-home .bf-project-heading { font-size: clamp(2.35rem, 4vw, 4.25rem); line-height: 1.05; letter-spacing: -.045em; }
 .bf-project-home .bf-project-gallery {
   display: grid;
-  grid-template-columns: 1.12fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 2.6vw, 2.75rem);
   align-items: start;
   margin-top: clamp(1.5rem, 2.7vw, 2.75rem);

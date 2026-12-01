@@ -185,7 +185,7 @@ function blackfin_deploy_content( $snapshot ) {
 		throw $error;
 	}
 	$options['site_logo'] = $photos[ $snapshot['logo'] ];
-	$options['blackfin_phone_pending'] = 1;
+	add_option( 'blackfin_phone_pending', 1 );
 	foreach ( $options as $name => $value ) {
 		update_option( $name, $value );
 	}
@@ -238,7 +238,7 @@ add_action( 'admin_init', static function () {
 	} else {
 		?>
 		<p>Import the project photos, migrate nine rebuilt pages, use the existing Ninja Forms quote form, and activate Blackfin on dev.</p>
-		<p>WordPress keeps revisions of the four existing pages. The customer-facing phone number stays hidden pending owner approval.</p>
+		<p>WordPress keeps revisions of the four existing pages and preserves the saved phone settings.</p>
 		<form method="post">
 			<?php wp_nonce_field( 'blackfin_deploy' ); ?>
 			<button type="submit">Deploy the Blackfin rebuild on dev</button>

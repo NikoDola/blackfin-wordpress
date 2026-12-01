@@ -201,6 +201,7 @@ $ids['about-us'] = bf_insert_once( 'page', 'about-us', 'About Us', bf_about_page
 	array( '_blackfin_description' => 'Meet Blackfin Construction & Painting and explore the Tampa Bay communities we serve for residential and commercial projects.' ) );
 add_post_meta( $policy, '_blackfin_description', 'Read how Blackfin Construction & Painting handles information collected through its website.', true );
 $review_template = bf_block( 'quote', '<blockquote class="wp-block-quote">' . bf_text( '' ) . '</blockquote>' );
+$ids['reviews'] = bf_insert_once( 'page', 'reviews', 'Reviews', bf_block( 'shortcode', '[blackfin_all_reviews]' ) );
 update_option( 'blackfin_reviews_pattern_id', bf_insert_once( 'wp_block', 'blackfin-google-reviews', 'Blackfin Selected Google Reviews', $review_template ) );
 foreach ( array( 'residential', 'commercial' ) as $route ) {
 	bf_expand_overview( $ids[ $route ], $route, $services );

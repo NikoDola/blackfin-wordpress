@@ -13,8 +13,11 @@ $home = blackfin_review_home_url();
 	<nav id="in-navigation" aria-label="Main menu">
 		<a href="<?php echo esc_url( $home . '#selected-work' ); ?>">Projects</a>
 		<a href="<?php echo esc_url( $home . '#blackfin-services' ); ?>">Services</a>
+		<a href="<?php echo esc_url( home_url( '/residential/' ) ); ?>">Residential</a>
+		<a href="<?php echo esc_url( home_url( '/commercial/' ) ); ?>">Commercial</a>
 		<a href="<?php echo esc_url( home_url( '/about-us/' ) ); ?>">About</a>
 		<?php if ( blackfin_review_active() ) : ?><a class="bf-nav-compare" href="<?php echo esc_url( home_url( '/' ) ); ?>">Compare designs</a><?php endif; ?>
+		<?php echo blackfin_phone_link( 'in-phone' ); ?>
 		<a class="in-enquire" href="<?php echo esc_url( $home . '#request-a-quote' ); ?>">Free Quote <?php echo blackfin_icon( 'diagonal', 14 ); ?></a>
 	</nav>
 </div>

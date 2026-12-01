@@ -9,11 +9,6 @@
   --project-gutter: max(clamp(1.25rem, 5vw, 5rem), calc((100% - 80rem) / 2));
   color: var(--project-ink);
 }
-.bf-review-project-page .bf-nav-header {
-  background: var(--project-ink);
-  border-bottom: 1px solid #52636b;
-  box-shadow: none;
-}
 .bf-review-project-page main {
   padding-top: var(--bf-header-height, 5.25rem);
   background: var(--project-paper);

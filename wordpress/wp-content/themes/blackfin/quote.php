@@ -60,8 +60,8 @@ add_shortcode( 'blackfin_quote_phone', function () {
 // Earlier synced quote sections store the telephone as a static paragraph.
 add_filter( 'render_block_core/paragraph', function ( $content, $block ) {
 	if ( 'bf-quote-intro' === ( $block['attrs']['className'] ?? '' )
-		&& str_contains( $content, 'tel:+17273306041' ) && get_option( 'blackfin_phone_pending', true ) ) {
-		return '';
+		&& str_contains( $content, 'tel:+17273306041' ) ) {
+		return do_shortcode( '[blackfin_quote_phone]' );
 	}
 	return $content;
 }, 10, 2 );

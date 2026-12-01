@@ -107,6 +107,7 @@ $quote = blackfin_quote_url();
 </section>
 <!-- /wp:group -->
 <!-- wp:shortcode -->[blackfin_reviews]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[blackfin_home_feed]<!-- /wp:shortcode -->
 <!-- wp:group {"tagName":"section","className":"bf-project-contact","layout":{"type":"default"}} -->
 <section class="wp-block-group bf-project-contact">
 	<!-- wp:heading {"className":"bf-project-heading"} --><h2 class="wp-block-heading bf-project-heading">Tell us about your project.</h2><!-- /wp:heading -->

@@ -6,6 +6,7 @@ function blackfin_review_designs() {
 		1 => array( 'role' => 'original', 'title' => 'Original Home', 'template' => '', 'description' => 'A full-width slideshow introduces Blackfin’s services.' ),
 		2 => array( 'role' => 'project', 'title' => 'Project Home', 'template' => 'project-home', 'description' => 'A finished kitchen opens the page, followed by a gallery of Blackfin’s work.' ),
 		3 => array( 'role' => 'interiors', 'title' => 'Editorial Home', 'template' => 'interiors-home', 'description' => 'Blackfin’s construction and painting work with full-screen photography and an editorial layout.' ),
+		4 => array( 'role' => 'welcome', 'title' => 'Welcome Home', 'template' => 'welcome-home', 'description' => 'A navy and tan design with a framed front entrance, illustrated service cards and a project enquiry form.' ),
 	);
 }
 
@@ -52,7 +53,7 @@ add_shortcode( 'blackfin_original_home', function () {
 	global $post;
 	static $rendering = false;
 	$review = get_option( 'blackfin_design_review', array() );
-	$homes = array_filter( array( (int) ( $review['original'] ?? 0 ), (int) ( $review['interiors'] ?? 0 ) ) );
+	$homes = array_map( 'intval', array_intersect_key( $review, array_flip( array( 'original', 'interiors', 'welcome' ) ) ) );
 	if ( $rendering || ! in_array( get_queried_object_id(), $homes, true ) ) {
 		return '';
 	}

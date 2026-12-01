@@ -64,16 +64,21 @@ img {
   padding: 16px 0;
 }
 
-.bf-nav-header[data-scrolled="true"] {
-  background: rgba(41, 58, 75, 0.95);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
-
 :is(.privacy-policy, .error404) .bf-nav-header {
   background: var(--color-primary);
 }
 
+.wp-site-blocks .bf-nav-header[data-scrolled="true"],
+.wp-site-blocks:has(.bf-project-home, .bf-review-archive) .bf-nav-header,
+:is(.bf-review-project-page,.bf-welcome) .wp-site-blocks .bf-nav-header {
+  --nav-ink: #203544;
+  --nav-secondary: #225565;
+  --nav-hover: #e9f0f2;
+  --nav-panel: white;
+  --nav-logo-art: url("logo_blackfin-horizontal.svg");
+  background: #fff;
+  box-shadow: 0 1px 0 #20354426;
+}
 .bf-nav-inner {
   max-width: 90rem;
   margin: 0 auto;
@@ -97,19 +102,19 @@ img {
   min-height: 44px;
   background: transparent;
 }
-.bf-nav-brandLink img { display: block; width: 100%; height: auto; }
+.bf-nav-brandLink img { display: block; width: 100%; height: auto; content: var(--nav-logo-art, normal); }
 .bf-nav-compare {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   padding-inline: .65rem;
-  color: #e3eef0;
+  color: var(--nav-secondary, #e3eef0);
   font: 500 .8rem/1.3 Arial, Helvetica, sans-serif;
   white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.bf-nav-compare:hover { color: #fff; }
+.bf-nav-compare:hover { color: var(--nav-ink, #fff); }
 @media (min-width: 768px) {
   .wp-site-blocks .bf-nav-menuWrap {
     display: flex;
@@ -208,7 +213,7 @@ img {
   white-space: nowrap;
   align-items: center;
   gap: 8px;
-  color: #97bcc7;
+  color: var(--nav-secondary, #97bcc7);
   font-size: 0.875rem;
   font-weight: 500;
   transition: color 200ms;
@@ -218,13 +223,13 @@ img {
 }
 
 .bf-nav-phoneLink:hover {
-  color: #ffffff;
+  color: var(--nav-ink, #fff);
 }
 
 /* Hamburger */
 .bf-nav-hamburger {
   display: flex;
-  color: #ffffff;
+  color: var(--nav-ink, #fff);
   padding: 10px;
   background: none;
   border: none;
@@ -293,7 +298,7 @@ img {
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  color: #97bcc7;
+  color: var(--nav-secondary, #97bcc7);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -1620,7 +1625,7 @@ img {
 }
 
 .bf-nav-mobileActions { display: none; }
-.bf-nav-desktopNav { color: #fff; }
+.bf-nav-desktopNav { color: var(--nav-ink, #fff); }
 .bf-nav-desktopNav ul { gap: 4px; }
 .bf-nav-header nav.bf-nav-desktopNav .wp-block-navigation-item a.wp-block-navigation-item__content {
   display: flex;
@@ -1628,15 +1633,15 @@ img {
   padding: 8px 16px;
   align-items: center;
   border-radius: 4px;
-  color: #fff;
+  color: var(--nav-ink, #fff);
   font-size: .875rem;
   font-weight: 500;
   text-decoration: none;
 }
 .bf-nav-header nav.bf-nav-desktopNav .wp-block-navigation-item a:hover,
 .bf-nav-header nav.bf-nav-desktopNav .wp-block-navigation-item a[aria-current="page"] {
-  background: rgba(255, 255, 255, .1);
-  color: #97bcc7;
+  background: var(--nav-hover, rgba(255, 255, 255, .1));
+  color: var(--nav-secondary, #97bcc7);
 }
 .bf-nav-header button[data-menu-toggle] svg + svg,
 .bf-nav-header button[data-menu-toggle][aria-expanded="true"] svg:first-child { display: none; }
@@ -1648,7 +1653,7 @@ img {
     position: absolute;
     inset: 100% 0 auto;
     padding: 16px;
-    background: rgba(41, 58, 75, .98);
+    background: var(--nav-panel, rgba(41, 58, 75, .98));
     backdrop-filter: blur(12px);
   }
   .bf-nav-header[data-menu-open="false"] .bf-nav-menuWrap { display: none; }
@@ -1797,12 +1802,95 @@ img {
 .bf-directory-photo { aspect-ratio: 4 / 3; border-radius: .3rem; overflow: hidden; margin-bottom: 1rem; }
 .bf-directory-summary { margin-bottom: .4rem; }
 .bf-directory-card .bf-detail-link { margin-top: auto; }
-.bf-detail-link a, .bf-reviews cite a { display: inline-block; padding-block: .65rem; color: #005c73; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.bf-detail-link a { display: inline-block; padding-block: .65rem; color: #005c73; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .bf-service-linkrow, .bf-area-list { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-top: 1.2rem; }
 .bf-area-list { max-width: 55rem; padding: 0; list-style: none; gap: .5rem; }
 .bf-area-list li { border: 1px solid #b2c9ce; border-radius: .25rem; padding: .5rem .8rem; background: #fff; }
-.bf-reviews blockquote { max-width: 60ch; margin-block: 1.5rem; border-left: 3px solid var(--color-secondary); padding-left: 1.15rem; font-size: 1.15rem; line-height: 1.6; }
-.bf-reviews cite { display: block; font-size: 1rem; }
+/* Review cards remain visible without JavaScript. */
+.bf-reviews {
+  --review-accent: var(--color-accent);
+  --review-border: #b2c9ce;
+  --review-radius: .5rem;
+  background: #f0f5f6;
+  color: var(--color-text);
+  scroll-margin-top: calc(var(--bf-header-height, 5rem) + 1rem);
+}
+body:not(.bf-interiors, .bf-review-project-page) main:has(.bf-review-archive) { padding-top: var(--bf-header-height, 5rem); }
+.bf-reviews .bf-review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .65rem 2rem;
+  margin: 0 0 clamp(1.35rem, 3vw, 2.25rem);
+}
+.bf-review-heading :is(h1,h2) { margin: 0; color: inherit; }
+.bf-review-archive h1 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+.bf-review-card figcaption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.bf-review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--review-gap, 1.5rem); }
+.bf-reviews .bf-review-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  margin: 0;
+  min-width: 0;
+  min-height: 13.5rem;
+  padding: var(--review-padding, clamp(1.25rem, 2vw, 1.8rem));
+  border: 1px solid var(--review-border);
+  border-radius: var(--review-radius);
+  background: white;
+  overflow-wrap: anywhere;
+  scroll-margin-top: calc(var(--bf-header-height, 5rem) + 1rem);
+}
+.bf-review-card:has(.bf-review-to-card):is(:hover,:focus-within), .bf-review-card:target { outline: 2px solid var(--review-accent); outline-offset: 2px; }
+.bf-review-card .bf-review-to-card { color: var(--review-accent); font-weight: 700; text-decoration: none; }
+.bf-review-to-card::after { content: ""; position: absolute; inset: 0; border-radius: var(--review-radius); }
+.bf-review-all { display: inline-flex; align-items: center; gap: .85em; min-height: 44px; margin-top: clamp(1.25rem, 2.5vw, 2rem); color: var(--review-accent); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.bf-review-all:hover { text-decoration-thickness: 2px; }
+.bf-review-card blockquote {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: clamp(1.12rem, 1.35vw, 1.37rem);
+  font-weight: 650;
+  line-height: 1.42;
+  letter-spacing: -.025em;
+}
+.bf-review-card blockquote p { margin: 0; }
+.bf-review-card blockquote p + p { margin-top: .7em; }
+.bf-review-card blockquote p:first-child::before { content: "“"; }
+.bf-review-card blockquote p:last-child::after { content: "”"; }
+.bf-review-card figcaption { margin-top: auto; font-size: .9rem; font-weight: 700; line-height: 1.5; }
+.bf-review-card figcaption a { font-weight: 500; }
+.bf-reviews a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.in-home .bf-home-feed { padding-inline: var(--gutter); }
+
+:is(.bf-project-home,.bf-review-project-page) .bf-reviews {
+  --review-accent: var(--project-teal);
+  --review-border: var(--project-line);
+  --review-radius: 2px;
+  --review-gap: clamp(1rem, 2.6vw, 2.75rem);
+  background: white;
+  color: var(--project-ink);
+  padding-block: clamp(2.5rem, 5vw, 5.5rem);
+}
+.bf-project-home .bf-reviews .bf-detail-wrap { width: auto; margin-inline: var(--project-gutter); }
+.bf-project-home .bf-review-heading h2 { font: 400 clamp(2.35rem, 4vw, 4.25rem)/1.05 Georgia, serif; letter-spacing: -.045em; }
+:is(.bf-project-home,.bf-review-project-page) .bf-reviews .bf-review-card { background: var(--project-paper); border-width: 1px 0 0; }
+:is(.bf-project-home,.bf-review-project-page) .bf-review-card blockquote { font: 400 clamp(1.25rem,1.7vw,1.65rem)/1.32 Georgia, serif; }
+@media (max-width: 59.99rem) {
+  .bf-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 39.99rem) {
+  .bf-review-grid { grid-template-columns: minmax(0, 1fr); }
+  .bf-reviews .bf-review-card { min-height: 0; gap: 1.25rem; }
+}
 .bf-instagram .bf-detail-link { margin-top: 1rem; }
 .bf-gallery-featured { background: #fff; padding-block: clamp(2rem, 5vw, 4rem); }
 .bf-gallery-featured .bf-gallery-header { text-align: left; margin-bottom: 1.25rem; }
@@ -1813,7 +1901,7 @@ img {
 .bf-quote-form :is(input:not([type="submit"]), textarea):focus { outline: 2px solid var(--color-accent); }
 .bf-quote-form :is(input, textarea).wpcf7-not-valid { border-color: #b42318; }
 #services, #blackfin-services, #service-areas { scroll-margin-top: 5.5rem; }
-.bf-nav-header .wp-block-navigation .wp-block-navigation__submenu-container { background: #293a4b; color: white; }
+.bf-nav-header .wp-block-navigation .wp-block-navigation__submenu-container { background: var(--nav-panel, #293a4b); color: var(--nav-ink, white); }
 .bf-nav-header .wp-block-navigation .wp-block-navigation__submenu-container a { white-space: normal; }
 .bf-footer-pages .wp-block-navigation .wp-block-navigation__submenu-container { background: var(--color-primary); padding-inline: .75rem; }
 @media (min-width: 768px) {

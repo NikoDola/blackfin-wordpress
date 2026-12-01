@@ -22,7 +22,7 @@
       {
         "image": "/images/commercial-project.jpg",
         "headline": "Make Your Large Project a Breeze",
-        "subheadline": "HOAs, condos, complexes, and institutions — commercial projects delivered on time and within budget.",
+        "subheadline": "Painting and construction for Tampa Bay associations, property managers and institutions.",
         "cta": {
           "label": "Commercial Services",
           "href": "/commercial"
@@ -71,7 +71,7 @@
         "image": "/images/commercial-project.jpg",
         "tag": "Commercial",
         "headline": "Make Your Large Project a Breeze",
-        "body": "HOAs, condominiums, complexes, and institutions trust Blackfin to deliver quality commercial painting and construction services on schedule and within budget across the entire Tampa Bay region.",
+        "body": "We plan painting and construction work with property managers and association boards, including access to buildings while they are occupied.",
         "reverse": false,
         "dark": false,
         "cta": {
@@ -119,7 +119,7 @@
       {
         "title": "Commercial Painting",
         "subtitle": "Paint · Coating · Epoxy & More",
-        "description": "We deliver commercial projects on time and within budget — HOAs, condos, complexes, and institutions across Tampa Bay.",
+        "description": "Interior and exterior painting, coatings and epoxy flooring for commercial properties across Tampa Bay.",
         "icon": "/images/logo.jpg",
         "href": "/commercial",
         "accent": "#006884"
@@ -160,7 +160,7 @@
         "image": "/images/gallery-8.jpg",
         "alt": "Ladder and protective sheeting in a room being prepared for painting",
         "tag": "Our Approach",
-        "headline": "Quality Craftsmanship, Every Time",
+        "headline": "How we prepare your home",
         "body": "With many years of experience in construction and painting across Tampa Bay, we understand the challenges homeowners face. We source premium materials and bring dedicated craftsmanship to every project — large or small.",
         "reverse": false,
         "dark": false,
@@ -171,8 +171,8 @@
         "list": [
           "Licensed & Insured",
           "Premium Materials",
-          "On-Time Delivery",
-          "Clean Jobsite Guaranteed"
+          "Project scheduling",
+          "Surface and floor protection"
         ]
       }
     ],
@@ -245,7 +245,7 @@
       {
         "image": "/images/commercial-hero-1.jpg",
         "headline": "Commercial Painting & Construction",
-        "subheadline": "Delivering large-scale projects on time and within budget for HOAs, condos, complexes, and institutions across Tampa Bay.",
+        "subheadline": "Painting, coatings and construction for occupied buildings across Tampa Bay.",
         "cta": {
           "label": "Get a Commercial Quote",
           "href": "/contact"
@@ -275,7 +275,7 @@
         "image": "/images/commercial-project.jpg",
         "tag": "Our Specialty",
         "headline": "Trusted by HOAs, Condos & Complexes",
-        "body": "We understand that commercial clients need reliability. Our team delivers every project on schedule with minimal disruption to residents and operations. We work closely with property managers and boards to keep everything running smoothly.",
+        "body": "We work with property managers and boards to agree on access, sequence the work and tell occupants when particular areas will be in use.",
         "reverse": false,
         "dark": true,
         "cta": {
@@ -283,8 +283,8 @@
           "href": "/contact"
         },
         "list": [
-          "On-Time, On-Budget Delivery",
-          "Minimal Disruption",
+          "Schedule and budget planning",
+          "Coordination with occupants",
           "Licensed & Insured",
           "Tampa Bay service area"
         ]

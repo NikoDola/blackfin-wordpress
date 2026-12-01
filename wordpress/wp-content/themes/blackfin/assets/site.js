@@ -1,6 +1,6 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const header = document.querySelector('.bf-nav-header');
+  const header = document.querySelector('.bf-nav-header, .in-mast');
   const toggle = header?.querySelector('[data-menu-toggle]');
   const menu = header?.querySelector('.bf-nav-menuWrap');
   if (header) {
@@ -165,7 +165,7 @@
       }
     });
     const elements = document.querySelectorAll(
-      '.bf-feature-textWrap, .bf-services-card, .bf-gallery-item, .bf-quote-infoCard, .bf-quote-formPanel'
+      '.bf-feature-textWrap, .bf-services-card, .bf-gallery-item, .bf-quote-infoCard, .bf-quote-formPanel, .bf-welcome main :is(h1,h2,h3)'
     );
     elements.forEach(element => observer.observe(element));
   }

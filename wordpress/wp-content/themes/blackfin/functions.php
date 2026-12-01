@@ -4,7 +4,9 @@
  */
 
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/site-phone.php';
 require_once __DIR__ . '/quote.php';
+require_once __DIR__ . '/homepage-updates.php';
 require_once __DIR__ . '/design-review.php';
 require_once __DIR__ . '/review-routes.php';
 
@@ -56,19 +58,27 @@ function blackfin_service_areas() {
 	return array( 'Tampa', 'St. Pete', 'Dunedin', 'Largo', 'Palm Harbor', 'Tarpon Springs', 'Clearwater', 'Belleaire', 'Wesley Chapel', 'Lutz', 'Sarasota', 'Bradenton' );
 }
 
-function blackfin_phone_link( $class, $icon_size = 0 ) {
-	if ( get_option( 'blackfin_phone_pending', true ) ) {
-		return '';
-	}
-	return sprintf( '<a class="%s" href="tel:+17273306041">%s(727) 330-6041</a>',
-		esc_attr( $class ), $icon_size ? blackfin_icon( 'phone', $icon_size ) . ' ' : '' );
-}
-
-// Fill the existing navigation slots at render time so a saved header never stores the demo number.
+// Fill empty navigation slots and synchronize phone links in previously saved template parts.
 add_filter( 'render_block_core/html', static function ( $html ) {
-	if ( ! str_contains( $html, 'bf-nav-' ) || str_contains( $html, 'tel:' )
-		|| ! get_option( 'blackfin_phone_pending', true )
-		|| ! blackfin_review_environment() ) {
+	if ( str_contains( $html, 'tel:' ) && ( str_contains( $html, 'bf-nav-' ) || str_contains( $html, 'bf-footer-social' ) || str_contains( $html, 'in-mast' ) ) ) {
+		return preg_replace_callback( '~<a\b[^>]*>.*?</a>~is', static function ( $match ) {
+			$tag = new WP_HTML_Tag_Processor( $match[0] );
+			$tag->next_tag( 'A' );
+			$href = (string) $tag->get_attribute( 'href' );
+			$classes = wp_parse_list( $tag->get_attribute( 'class' ) ?? '' );
+			if ( ! str_starts_with( $href, 'tel:' ) || ! array_intersect( $classes, array( 'bf-nav-phoneLink', 'bf-nav-mobilePhone', 'bf-footer-socialLink', 'in-phone' ) ) ) {
+				return $match[0];
+			}
+			$phone = blackfin_site_phone();
+			if ( ! $phone || ( $href === $phone['href'] && str_contains( $match[0], esc_html( $phone['label'] ) ) ) ) {
+				return $match[0];
+			}
+			$tag->set_attribute( 'href', $phone['href'] );
+			// Retain the icon and any other link attributes saved in the editor.
+			return preg_replace_callback( '~(?<=>)[^<>]*\d[^<>]*(?=<)~u', static fn() => esc_html( $phone['label'] ), $tag->get_updated_html(), 1 );
+		}, $html );
+	}
+	if ( ! str_contains( $html, 'bf-nav-' ) || str_contains( $html, 'tel:' ) ) {
 		return $html;
 	}
 	$slots = array(
@@ -78,7 +88,7 @@ add_filter( 'render_block_core/html', static function ( $html ) {
 	foreach ( $slots as $container => list( $class, $size ) ) {
 		$opening = '<div class="' . $container . '">';
 		if ( str_contains( $html, $opening ) ) {
-			$link = sprintf( '<a class="%s" href="tel:+17275550142" title="Development preview number">%s (727) 555-0142</a>', esc_attr( $class ), blackfin_icon( 'phone', $size ) );
+			$link = blackfin_phone_link( $class, $size );
 			$html = str_replace( $opening, $opening . $link, $html );
 		}
 	}
@@ -101,10 +111,31 @@ function blackfin_is_interiors() {
 	return 3 === blackfin_review_variant() || is_page_template( array( 'interiors-home', 'interiors-home.html' ) );
 }
 
+function blackfin_is_welcome() {
+	return 4 === blackfin_review_variant() || is_page_template( array( 'welcome-home', 'welcome-home.html' ) );
+}
+
+// Welcome Home has its own opening photograph and reads the remaining sections from the saved Home.
+add_filter( 'pre_render_block', static function ( $rendered, $block ) {
+	if ( 'core/group' === $block['blockName'] && in_array( 'bf-hero-section', wp_parse_list( $block['attrs']['className'] ?? '' ), true )
+		&& is_page_template( array( 'welcome-home', 'welcome-home.html' ) ) ) {
+		return '';
+	}
+	return $rendered;
+}, 10, 2 );
+
+add_filter( 'render_block_core/heading', static function ( $html, $block ) {
+	if ( in_array( 'bf-gallery-title', wp_parse_list( $block['attrs']['className'] ?? '' ), true )
+		&& is_page_template( array( 'welcome-home', 'welcome-home.html' ) ) ) {
+		return str_replace( '>Selected projects<', '>Our Work<', $html );
+	}
+	return $html;
+}, 10, 2 );
+
 // Adapt the saved homepage blocks without duplicating service copy or project photos.
 add_filter( 'render_block_core/group', static function ( $html, $block ) {
 	$classes = wp_parse_list( $block['attrs']['className'] ?? '' );
-	if ( ! is_page_template( array( 'interiors-home', 'interiors-home.html' ) ) ) {
+	if ( ! is_page_template( array( 'interiors-home', 'interiors-home.html', 'welcome-home', 'welcome-home.html' ) ) ) {
 		return $html;
 	}
 	if ( in_array( 'bf-gallery-featured', $classes, true ) ) {
@@ -127,7 +158,9 @@ add_filter( 'render_block_core/group', static function ( $html, $block ) {
 }, 20, 2 );
 
 add_filter( 'render_block_data', static function ( $block ) {
-	if ( 'core/template-part' === $block['blockName'] && blackfin_is_interiors()
+	if ( 'core/template-part' === $block['blockName'] && 'header' === ( $block['attrs']['slug'] ?? '' ) && blackfin_is_welcome() ) {
+		$block['attrs']['slug'] = 'welcome-header';
+	} elseif ( 'core/template-part' === $block['blockName'] && blackfin_is_interiors()
 		&& in_array( $block['attrs']['slug'] ?? '', array( 'header', 'footer' ), true ) ) {
 		$block['attrs']['slug'] = 'interiors-' . $block['attrs']['slug'];
 	}
@@ -135,6 +168,9 @@ add_filter( 'render_block_data', static function ( $block ) {
 } );
 
 add_filter( 'body_class', static function ( $classes ) {
+	if ( blackfin_is_welcome() ) {
+		$classes[] = 'bf-welcome';
+	}
 	if ( blackfin_is_interiors() ) {
 		$classes[] = 'bf-interiors';
 	}
@@ -147,6 +183,9 @@ add_filter( 'body_class', static function ( $classes ) {
 add_action( 'wp_enqueue_scripts', function () {
 	$theme = get_stylesheet_directory();
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
+	if ( blackfin_is_welcome() ) {
+		wp_enqueue_style( 'blackfin-welcome', get_theme_file_uri( 'assets/welcome.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/welcome.css' ) );
+	}
 	if ( blackfin_is_interiors() ) {
 		wp_enqueue_style( 'blackfin-interiors', get_theme_file_uri( 'assets/interiors.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/interiors.css' ) );
 		wp_enqueue_script( 'blackfin-interiors', get_theme_file_uri( 'assets/interiors.js' ), array(), filemtime( $theme . '/assets/interiors.js' ), true );
@@ -192,41 +231,22 @@ add_action( 'wp_head', function () {
 			'areaServed' => blackfin_service_areas(),
 			'sameAs' => array( 'https://www.instagram.com/blackfincon/' ),
 		);
-		if ( ! get_option( 'blackfin_phone_pending', true ) ) {
-			$business['telephone'] = '+1-727-330-6041';
+		$phone = blackfin_site_phone();
+		if ( $phone ) {
+			$business['telephone'] = $phone['label'];
 		}
 		printf( '<script type="application/ld+json">%s</script>' . "\n", wp_json_encode( $business, JSON_HEX_TAG | JSON_HEX_AMP ) );
 	}
 } );
 
-add_shortcode( 'blackfin_reviews', function () {
-	$pattern = get_post( (int) get_option( 'blackfin_reviews_pattern_id' ) );
-	if ( ! $pattern || 'wp_block' !== $pattern->post_type || 'publish' !== $pattern->post_status || ! trim( wp_strip_all_tags( $pattern->post_content ) ) ) {
-		return '';
-	}
-	return '<section class="bf-detail-section bf-reviews"><div class="bf-detail-wrap"><h2 class="bf-detail-heading">Google reviews</h2>'
-		. do_blocks( $pattern->post_content ) . '</div></section>';
-} );
-
 // Template parts can render Shortcode blocks outside the normal page-content filters.
 add_filter( 'render_block_core/shortcode', static function ( $html, $block ) {
 	$shortcode = trim( $block['innerHTML'] ?? '' );
-	if ( '[blackfin_reviews]' === $shortcode || ( '[blackfin_original_home]' === $shortcode && is_page_template( array( 'interiors-home', 'interiors-home.html' ) ) ) ) {
+	if ( in_array( $shortcode, array( '[blackfin_reviews]', '[blackfin_home_feed]' ), true ) || ( '[blackfin_original_home]' === $shortcode && is_page_template( array( 'interiors-home', 'interiors-home.html', 'welcome-home', 'welcome-home.html' ) ) ) ) {
 		return do_shortcode( $shortcode );
 	}
 	return $html;
 }, 10, 2 );
-
-add_shortcode( 'blackfin_instagram', function ( $attrs ) {
-	$attrs = shortcode_atts( array( 'feed' => 0 ), $attrs );
-	$id = absint( $attrs['feed'] );
-	if ( ! $id || ! shortcode_exists( 'instagram-feed' ) ) {
-		return '';
-	}
-	$feed = do_shortcode( sprintf( '[instagram-feed feed="%d"]', $id ) );
-	return '<section class="bf-detail-band bf-instagram"><div class="bf-detail-wrap"><h2 class="bf-detail-heading">Blackfin on Instagram</h2>'
-		. $feed . '<p class="bf-detail-link"><a href="https://www.instagram.com/blackfincon/">See project updates on Instagram</a></p></div></section>';
-} );
 
 add_shortcode( 'blackfin_quote_form', function ( $attrs ) {
 	if ( shortcode_exists( 'ninja_form' ) && function_exists( 'Ninja_Forms' ) ) {

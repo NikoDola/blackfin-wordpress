@@ -25,7 +25,7 @@
     masthead.addEventListener('focusout', event => {
       if (!masthead.contains(event.relatedTarget)) setOpen(false);
     });
-    window.matchMedia('(max-width: 700px)').addEventListener('change', () => setOpen(false));
+    window.matchMedia('(max-width: 68rem)').addEventListener('change', () => setOpen(false));
   }
 
   const viewer = document.querySelector('.in-viewer');

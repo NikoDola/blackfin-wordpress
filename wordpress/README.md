@@ -6,15 +6,19 @@ The [Blackfin block theme](wp-content/themes/blackfin/) contains the templates, 
 
 ## Homepage design review
 
-Run `npm run dev` from the repository root to open the [local design chooser](http://localhost:8881/). Choose [Original Home](http://localhost:8881/template-1/home/), [Project Home](http://localhost:8881/template-2/home/) or [Editorial Home](http://localhost:8881/template-3/home/). The designs share the same WordPress service pages and quote form. Each keeps its own navigation and design as you browse. The logo returns to the selected homepage, and **Compare designs** returns to the chooser.
+Run `npm run dev` from the repository root to open the [local design chooser](http://localhost:8881/). Choose [Original Home](http://localhost:8881/template-1/home/), [Project Home](http://localhost:8881/template-2/home/), [Editorial Home](http://localhost:8881/template-3/home/) or [Welcome Home](http://localhost:8881/template-4/home/). The designs share the same WordPress service pages and quote form. Each keeps its own navigation and design as you browse. The logo returns to the selected homepage, and **Compare designs** returns to the chooser.
 
-After installing version 1.5.0 of the [Blackfin theme](wp-content/themes/blackfin/) on an existing development installation, select **Appearance → Design previews → Add new design previews** to register Editorial Home. For a first installation, select **Enable homepage chooser**. To return to the previous homepage, use **Restore previous homepage** on the same screen.
+On December 1, UpdraftPlus completed a themes-only backup on staging. The restore point appears as **Dec 01, 2026 1:42** in the backup screen’s time zone. WordPress then replaced Blackfin 1.5.0 with the [tested 1.6.0 theme ZIP](../ui-review/2026-12-01-blackfin-theme-1.6.0.zip). All three hosted previews now display **(727) 555-0142** and dial `tel:+17275550142`, including Editorial Home, which previously had no phone link. A number specified in **Settings → Reading → Blackfin phone link** or saved in the main Site Editor header takes precedence. [Hosted preview chooser](https://dev.blackfincon.com/)
+
+Select **Appearance → Design previews → Add new design previews** to add a missing design. For a first installation, select **Enable homepage chooser**. To return to the previous homepage, use **Restore previous homepage** on the same screen.
 
 The command-line equivalents, run against the development WordPress installation, are `wp eval-file /path/to/blackfin-content/setup-design-review.php` and `wp eval-file /path/to/blackfin-content/setup-design-review.php restore`. Setup records the previous homepage, reuses review pages on subsequent runs and preserves unrelated pages at conflicting URLs.
 
 ### Shared homepage and logo
 
 Original Home and Editorial Home display the same saved WordPress homepage, including its slideshow, service summaries, project photographs, residential and commercial links, and quote form. Edit that page once to update both previews.
+
+Welcome Home pairs its own opening photograph with the shared service descriptions, gallery, reviews and quote form. Its dedicated header puts click-to-call and quote links above the primary menu on every Template 4 page. **Our Services** sits above four cards, with two per row on wider screens and one on phones. **Our Work** stacks one captioned photograph per row. The heading rules respect reduced-motion preferences. A signed-out check on staging confirmed the four service destinations, five quote fields and all 27 reviews. The local form passed validation, submission and reset with outgoing mail suppressed. [Template 4 preview](https://dev.blackfincon.com/template-4/home/) · [Theme 1.8.1](../ui-review/2026-12-01-blackfin-theme-1.8.1.zip)
 
 All templates use the horizontal Blackfin Construction & Painting SVG. Use the transparent white version over dark headers, hero images and dark footers, and the original navy artwork on light surfaces. The theme renders both through `blackfin_horizontal_logo()`.
 
@@ -30,17 +34,33 @@ The local homepage lists four services, followed by three captioned project phot
 | [Exterior Painting](http://localhost:8881/exterior-painting/) | Confirm the prep and coating services for homes and commercial properties. |
 | [About Us and service areas](http://localhost:8881/about-us/#service-areas) | Review the communities, company background and any team details to add. |
 
-### Handpicked Google reviews
+### Google reviews
 
-In Appearance → Editor → Patterns, open **Blackfin Selected Google Reviews**. Enter Amanda’s first selected quote into the empty Quote block. In the citation field, enter the reviewer’s public display name and link it to the original Google review. Duplicate the Quote block for each additional review, then save. Home and About both display the same selection automatically. While the pattern is empty, both pages omit the section.
+The first three entries in the shared WordPress review pattern appear on each preview homepage without stars. Selecting a card opens that review on the same template’s Reviews page. **View all 27 reviews** opens the collection from the top. Each entry links to the full review on Google. The sections use their template’s typography, colors and gutters. [Original Home reviews](https://dev.blackfincon.com/template-1/home/#google-reviews) · [Project Home reviews](https://dev.blackfincon.com/template-2/home/#google-reviews) · [Editorial Home reviews](https://dev.blackfincon.com/template-3/home/#google-reviews)
+
+On December 1, WordPress installed the [1.7.0 theme ZIP](../ui-review/2026-12-01-blackfin-theme-1.7.0.zip) on staging. The published Reviews page contains the `[blackfin_all_reviews]` shortcode. Signed-out Chrome checks followed the collection link from each template and verified all 27 original Google links. Reorder the [shared WordPress review pattern](https://dev.blackfincon.com/wp-admin/post.php?post=291&action=edit) to choose the three featured reviews. The same pattern supplies About. Amanda can record her choices for the public launch in the [approval sheet](../ui-review/2026-12-01-google-reviews-for-approval.csv).
 
 ### Recent Instagram posts
 
-The local install includes Smash Balloon Social Photo Feed. The footer links to Blackfin’s Instagram profile, and the homepage feed stays hidden until it has a configured ID. To turn on the timeline, the account owner connects the business account under **Instagram Feed → Settings → Manage Sources**. Under **All Feeds**, create a User Timeline, select the source and order it newest first. Copy the feed ID from the Embed dialog. Edit the homepage Shortcode block from `[blackfin_instagram]` to `[blackfin_instagram feed="ID"]`, replacing ID with that number. Check that recent posts load on mobile and that a later post appears after the provider’s cache refreshes. [Provider instructions](https://smashballoon.com/doc/display-multiple-instagram-feeds/)
+Blackfin selected Instagram for all three homepages. On December 1, the signed-in staging dashboard showed the existing **blackfincon** user timeline as feed **1**. Smash Balloon reported API error 999 because the site could not decrypt the saved access token. Choose **Reconnect** for **blackfincon** under **Instagram Feed → Settings → Manage Sources**. Check that feed 1 shows recent posts, then enter **1** in **Settings → Reading → Blackfin Instagram feed** on version 1.6.0. Open each homepage signed out and compare the newest post with Blackfin’s profile. Verify a subsequent post appears after the feed refreshes. [Instagram settings on staging](https://dev.blackfincon.com/wp-admin/admin.php?page=sbi-settings)
 
-### Handoff to Blackfin’s maintenance team
+If the Project Home template was previously customized in the Site Editor, check that its saved version includes a Shortcode block containing `[blackfin_home_feed]` after the reviews. WordPress gives that saved version precedence over the template supplied by the theme.
 
-The rebuilt site is active on dev with Blackfin 1.1.1. The deployment migrated nine rebuilt pages, imported the project photos, assigned the block navigation, and reused Ninja Forms form 2. The existing homepage, residential, commercial, and contact records retain their IDs and revision history. The privacy policy remains at its original address. The customer-facing phone number is hidden pending owner confirmation. [Dev homepage](https://dev.blackfincon.com/)
+### December service copy and launch decisions
+
+On staging, the WordPress editor was used to replace one matching stock phrase on Home (ID 19), three on Residential (ID 128) and four on Commercial (ID 107). Each saved page was reopened and checked against its full original markup with only the intended substitutions. All three hosted homepages exposed the four service links and both audience links. Each Remodeling quote link opened the corresponding contact form with “Remodeling” prefilled. Inbox delivery still requires a mail-enabled test.
+
+For another installation, the [service copy update](../blackfin-content/update-service-copy.php) applies the same exact-text replacements using the adjacent [pages.json](../blackfin-content/pages.json). Run `wp eval-file /path/to/blackfin-content/update-service-copy.php --user=ADMIN_LOGIN` using an account that can edit those pages.
+
+Amanda’s outstanding decisions are which ground-up projects Blackfin accepts, which service descriptions to approve, and which parts of the old coverage still apply. The old site names Pinellas, Hillsborough, Manatee, Pasco and Sarasota counties. Its commercial examples include associations, condominium and apartment complexes, churches, hospitals, hotels and warehouses. Add the confirmed counties beside the 12 cities on About and the confirmed property types on Commercial. If Blackfin chooses Template 2, carry over the four one-line descriptions from Template 1’s service cards. [Old service area](https://blackfincon.com/residential/) · [Old commercial examples](https://blackfincon.com/)
+
+After a design is approved, remove preview labels from the selected design, update the Privacy Policy domain and test the old public URLs and their redirects. Test quote delivery to the intended inbox in a mail-enabled environment. Compare mobile speed on the public homepage and the selected preview under the same conditions with the real Instagram feed enabled.
+
+The December 1 local check installed the 1.6.0 ZIP and exercised all three homepages in Chrome at 320, 390, 768, 1,100 and 1,440 px. Test reviews included a duplicate and a long entry. Controls wrapped through the three distinct, attributed entries and respected hover, focus, manual pause, swipe and reduced motion. A test feed and phone link verified placement across the designs. All four service pages per design linked to the corresponding quote form. The local mobile form validated, accepted a test enquiry and reset with outgoing mail suppressed. Both hosted domains returned HTTP 403 to the test client.
+
+### November 29 staging handoff
+
+The November 29 handoff recorded Blackfin 1.1.1 on dev. That deployment migrated nine rebuilt pages, imported the project photos, assigned the block navigation, and reused Ninja Forms form 2. The existing homepage, residential, commercial, and contact records retained their IDs and revision history. The privacy policy kept its original address. At that point the customer-facing phone number was hidden pending owner confirmation. The December revision brief records that Niko subsequently updated it. [Dev homepage](https://dev.blackfincon.com/)
 
 The dev package is generated from the local WordPress database with `python blackfin-content/build-dev-package.py`. Its installer runs only through a signed-in dev WordPress admin request and records completion in `blackfin_dev_deployed`. The standard theme ZIP excludes the dev installer and its content snapshot.
 
