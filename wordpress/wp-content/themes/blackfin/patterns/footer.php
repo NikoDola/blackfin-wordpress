@@ -6,6 +6,20 @@
  */
 $menu = (int) get_option( 'blackfin_navigation_id' );
 $locations = blackfin_service_areas();
+$contact_under_areas = 1 === blackfin_review_variant();
+$render_contact_links = static function () {
+	?>
+	<!-- wp:html -->
+	<div class="bf-footer-socialRow">
+		<div class="bf-footer-socialProfiles">
+			<a class="bf-footer-socialLink" href="https://www.instagram.com/blackfincon/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><?php echo blackfin_icon( 'instagram', 20 ); ?></a>
+			<a class="bf-footer-socialLink" href="https://www.facebook.com/p/Blackfin-Construction-Painting-61580134460102/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><?php echo blackfin_icon( 'facebook', 20 ); ?></a>
+		</div>
+		<?php echo blackfin_phone_link( 'bf-footer-socialLink', 16 ); ?>
+	</div>
+	<!-- /wp:html -->
+	<?php
+};
 $privacy_url = get_privacy_policy_url() ?: home_url( '/privacy-policy/' );
 $columns = array();
 if ( blackfin_is_welcome() && $menu && 'wp_navigation' === get_post_type( $menu ) && 'publish' === get_post_status( $menu ) ) {
@@ -45,15 +59,7 @@ if ( blackfin_is_welcome() && $menu && 'wp_navigation' === get_post_type( $menu 
 				<!-- wp:paragraph {"className":"bf-footer-brandDesc"} -->
 				<p class="bf-footer-brandDesc">Tampa Bay's finest painting and remodeling contractor. Leverage our years of proven experience to make your project the best it can be.</p>
 				<!-- /wp:paragraph -->
-				<!-- wp:html -->
-				<div class="bf-footer-socialRow">
-					<div class="bf-footer-socialProfiles">
-						<a class="bf-footer-socialLink" href="https://www.instagram.com/blackfincon/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><?php echo blackfin_icon( 'instagram', 20 ); ?></a>
-						<a class="bf-footer-socialLink" href="https://www.facebook.com/p/Blackfin-Construction-Painting-61580134460102/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><?php echo blackfin_icon( 'facebook', 20 ); ?></a>
-					</div>
-					<?php echo blackfin_phone_link( 'bf-footer-socialLink', 16 ); ?>
-				</div>
-				<!-- /wp:html -->
+				<?php if ( ! $contact_under_areas ) { $render_contact_links(); } ?>
 			</div>
 			<!-- /wp:group -->
 			<!-- wp:group {"className":"bf-footer-pages","layout":{"type":"default"}} -->
@@ -102,6 +108,7 @@ if ( blackfin_is_welcome() && $menu && 'wp_navigation' === get_post_type( $menu 
 					<?php endforeach; ?>
 				</div>
 				<!-- /wp:group -->
+				<?php if ( $contact_under_areas ) { $render_contact_links(); } ?>
 			</div>
 			<!-- /wp:group -->
 		</div>
