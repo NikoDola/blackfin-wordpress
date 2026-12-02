@@ -35,6 +35,13 @@
 .bf-chooser-card:hover { border-color: #226265; }
 .wp-site-blocks .bf-chooser-card:focus-visible { outline: 3px solid #12646a; outline-offset: 4px; }
 .bf-chooser-preview { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border-bottom: 1px solid #d7dad2; }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-chooser-preview { transition: object-position .55s ease-out; }
+  .bf-chooser-card:is(:hover, :focus-visible) .bf-chooser-preview {
+    object-position: center bottom;
+    transition: object-position 11s linear;
+  }
+}
 .bf-chooser-details { flex: 1; display: flex; flex-direction: column; align-items: start; padding: clamp(1.15rem, 2.3vw, 2rem); }
 .bf-chooser-label { margin: 0 0 .65rem; color: #185a60; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .bf-chooser h2 { font-size: clamp(1.9rem, 3vw, 2.85rem); }

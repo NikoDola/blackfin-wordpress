@@ -102,9 +102,9 @@
 
   const parallax = new Map();
   const layers = document.body.classList.contains('bf-review-project-page')
-    ? [] : document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer');
+    ? [] : document.querySelectorAll('.bf-feature-imageParallax, .bf-hero-bgLayer, .bf-welcome-home .welcome-portrait img');
   for (const layer of layers) {
-    const section = layer.closest('.bf-feature-section, .bf-hero-section');
+    const section = layer.closest('.bf-feature-section, .bf-hero-section, .welcome-portrait');
     if (!section) continue;
     if (!parallax.has(section)) parallax.set(section, []);
     parallax.get(section).push(layer);
@@ -112,15 +112,29 @@
   const visibleSections = new Set(parallax.keys());
   let frame = 0;
 
+  function parallaxTransform(section, rect) {
+    if (section.classList.contains('welcome-portrait')) {
+      // While the whole photo is visible, limit its travel to the extra crop.
+      const startTop = Math.max(1, window.scrollY + rect.top);
+      const travel = Math.min(startTop * .5, rect.height * .45);
+      const progress = Math.min(1, Math.max(0, window.scrollY / startTop));
+      // Once the top edge leaves the viewport, the photo can scroll at half speed.
+      const shift = travel * progress + Math.max(0, -rect.top) * .5;
+      return `translateY(${shift}px) scale(${1 + travel / rect.height})`;
+    }
+    const offset = section.classList.contains('bf-hero-section')
+      ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 15
+      : ((innerHeight - rect.top) / (innerHeight + rect.height)) * 16 - 8;
+    return `translateY(${offset}%)`;
+  }
+
   function draw() {
     frame = 0;
     for (const section of visibleSections) {
       const rect = section.getBoundingClientRect();
       if (rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight) continue;
-      const offset = section.classList.contains('bf-hero-section')
-        ? Math.min(1, Math.max(0, -rect.top / rect.height)) * 15
-        : ((innerHeight - rect.top) / (innerHeight + rect.height)) * 16 - 8;
-      for (const layer of parallax.get(section)) layer.style.transform = `translateY(${offset}%)`;
+      const transform = parallaxTransform(section, rect);
+      for (const layer of parallax.get(section)) layer.style.transform = transform;
     }
   }
 
@@ -130,7 +144,6 @@
 
   if (parallax.size) {
     if ('IntersectionObserver' in window) {
-      visibleSections.clear();
       const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) visibleSections.add(entry.target);
@@ -138,10 +151,16 @@
         }
         scheduleParallax();
       });
-      for (const section of parallax.keys()) observer.observe(section);
+      for (const section of parallax.keys()) {
+        // The portrait must update on the first frame when jumping back to the hero.
+        if (section.classList.contains('welcome-portrait')) continue;
+        visibleSections.delete(section);
+        observer.observe(section);
+      }
     }
     window.addEventListener('scroll', scheduleParallax, { passive: true });
     window.addEventListener('resize', scheduleParallax);
+    document.fonts?.ready.then(scheduleParallax);
     reducedMotion.addEventListener('change', () => {
       if (reducedMotion.matches) {
         window.cancelAnimationFrame(frame);

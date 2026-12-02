@@ -24,9 +24,6 @@ $home_url = blackfin_review_home_url();
 		<!-- wp:group {"className":"bf-nav-menuWrap","anchor":"welcome-primary-nav","layout":{"type":"default"}} -->
 		<div id="welcome-primary-nav" class="wp-block-group bf-nav-menuWrap">
 			<!-- wp:navigation <?php echo serialize_block_attributes( array( 'ref' => $menu, 'overlayMenu' => 'never', 'className' => 'bf-menu bf-nav-desktopNav', 'ariaLabel' => 'Main menu' ) ); ?> /-->
-			<?php if ( blackfin_review_active() ) : ?>
-			<!-- wp:html --><a class="bf-nav-compare" href="<?php echo esc_url( home_url( '/' ) ); ?>">Compare designs</a><!-- /wp:html -->
-			<?php endif; ?>
 		</div>
 		<!-- /wp:group -->
 	</div>

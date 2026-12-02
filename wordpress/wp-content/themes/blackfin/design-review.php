@@ -6,7 +6,7 @@ function blackfin_review_designs() {
 		1 => array( 'role' => 'original', 'title' => 'Original Home', 'template' => '', 'description' => 'A full-width slideshow introduces Blackfin’s services.' ),
 		2 => array( 'role' => 'project', 'title' => 'Project Home', 'template' => 'project-home', 'description' => 'A finished kitchen opens the page, followed by a gallery of Blackfin’s work.' ),
 		3 => array( 'role' => 'interiors', 'title' => 'Editorial Home', 'template' => 'interiors-home', 'description' => 'Blackfin’s construction and painting work with full-screen photography and an editorial layout.' ),
-		4 => array( 'role' => 'welcome', 'title' => 'Welcome Home', 'template' => 'welcome-home', 'description' => 'A navy and tan design with a framed front entrance, illustrated service cards and a project enquiry form.' ),
+		4 => array( 'role' => 'welcome', 'title' => 'Welcome Home', 'template' => 'welcome-home', 'description' => 'A navy and tan design with a split-screen opening, illustrated service cards and a project enquiry form.' ),
 	);
 }
 
@@ -25,6 +25,23 @@ function blackfin_review_active() {
 		&& 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === (int) $review['chooser'];
 }
 
+add_action( 'wp_footer', static function () {
+	if ( ! blackfin_review_active() || is_front_page() ) {
+		return;
+	}
+	$variant = blackfin_review_variant();
+	?>
+	<a class="bf-review-compare" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-labelledby="bf-compare-label"<?php if ( $variant ) : ?> aria-describedby="bf-compare-template"<?php endif; ?>>
+		<?php echo blackfin_icon( 'columns', 18 ); ?>
+		<span>
+			<span id="bf-compare-label">Compare designs</span>
+			<?php if ( $variant ) : ?>
+				<small id="bf-compare-template">You are on template <?php echo (int) $variant; ?></small>
+			<?php endif; ?>
+		</span>
+	</a>
+	<?php
+} );
 
 add_filter( 'document_title_parts', function ( $parts ) {
 	if ( ! blackfin_review_active() ) {

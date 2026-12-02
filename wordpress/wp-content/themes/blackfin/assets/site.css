@@ -103,18 +103,35 @@ img {
   background: transparent;
 }
 .bf-nav-brandLink img { display: block; width: 100%; height: auto; content: var(--nav-logo-art, normal); }
-.bf-nav-compare {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding-inline: .65rem;
-  color: var(--nav-secondary, #e3eef0);
-  font: 500 .8rem/1.3 Arial, Helvetica, sans-serif;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+/* Previously saved headers may still contain the old comparison link. */
+.wp-site-blocks :is(.bf-nav-header, .in-mast) a.bf-nav-compare { display: none; }
+body:has(> .bf-review-compare) {
+  --bf-compare-height: max(44px, 3.25rem);
+  --bf-compare-clearance: calc(var(--bf-compare-height) + max(1rem, env(safe-area-inset-bottom)));
 }
-.bf-nav-compare:hover { color: var(--nav-ink, #fff); }
+.bf-review-compare {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--bf-compare-height, 44px);
+  padding: .375rem 1rem;
+  border: 1px solid #d4bc91;
+  border-radius: 999px;
+  background: #203544;
+  color: #fff;
+  box-shadow: 0 3px 12px rgb(25 35 47 / .25);
+  font: 600 .875rem/1.25 Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.bf-review-compare svg { color: #d4bc91; }
+.bf-review-compare small { display: block; margin-top: .1rem; color: #e4d3b5; font-size: .75rem; font-weight: 400; }
+.bf-review-compare:hover { background: #152631; }
+.bf-review-compare:focus-visible { outline: 2px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 7px #203544; }
 @media (min-width: 768px) {
   .wp-site-blocks .bf-nav-menuWrap {
     display: flex;
@@ -383,6 +400,11 @@ img {
   padding: 4px 0;
 }
 
+.bf-footer-socialProfiles {
+  display: flex;
+  gap: 4px;
+}
+
 .bf-footer-socialLink svg {
   width: 20px;
   flex-shrink: 0;
@@ -452,6 +474,7 @@ img {
 /* Bottom bar */
 .bf-footer-bottomBar {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: var(--bf-compare-clearance, 0px);
 }
 
 .bf-footer-bottomInner {
@@ -1903,7 +1926,7 @@ body:not(.bf-interiors, .bf-review-project-page) main:has(.bf-review-archive) { 
 #services, #blackfin-services, #service-areas { scroll-margin-top: 5.5rem; }
 .bf-nav-header .wp-block-navigation .wp-block-navigation__submenu-container { background: var(--nav-panel, #293a4b); color: var(--nav-ink, white); }
 .bf-nav-header .wp-block-navigation .wp-block-navigation__submenu-container a { white-space: normal; }
-.bf-footer-pages .wp-block-navigation .wp-block-navigation__submenu-container { background: var(--color-primary); padding-inline: .75rem; }
+.bf-footer-pages .wp-block-navigation .wp-block-navigation__submenu-container { background: var(--color-primary); padding: .75rem; }
 @media (min-width: 768px) {
   .bf-nav-header nav.bf-nav-desktopNav .has-child > .wp-block-navigation__submenu-container {
     border-radius: .375rem;

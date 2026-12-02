@@ -11,6 +11,7 @@
   --navy: #273a4b;
   --deep: #19232f;
   --sand: #d4bc91;
+  --heading-rule: #aa8c59;
   --cream: #faf7f0;
   --stone: #e8e1d4;
   --body-ink: #405363;
@@ -27,7 +28,7 @@
 .bf-welcome main :is(h1,h2,h3) { font-family: var(--serif); font-weight: 400; letter-spacing: -.04em; }
 .bf-welcome main :is(h1,h2,h3)::after {
   content: ""; display: block; width: clamp(2.5rem, 5vw, 4.5rem); height: 2px; margin-top: .32em;
-  background: var(--heading-rule, #aa8c59); transform-origin: left;
+  background: var(--heading-rule); transform-origin: left;
 }
 .bf-welcome main h3::after { width: 2.1rem; height: 1px; margin-top: .45em; }
 @media (prefers-reduced-motion: no-preference) {
@@ -44,23 +45,50 @@
 .welcome-contact-nav .welcome-call { color: var(--cream); }
 .welcome-call svg { color: var(--sand); }
 .welcome-contact-nav .welcome-quote-link { margin-inline-start: auto; padding-inline: 1rem; background: var(--sand); color: var(--deep); }
-.welcome-contact-nav a:hover { text-decoration: underline; text-underline-offset: .22em; }
 .welcome-contact-nav a:focus-visible { outline-offset: -3px; }
 .welcome-main-bar {
+  --nav-hover: transparent; --nav-secondary: var(--navy);
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: .65rem var(--gutter); color: var(--navy);
 }
-.welcome-main-bar .bf-nav-brandLink { width: clamp(8.5rem, 13vw, 12rem); }
-.welcome-main-bar .bf-nav-menuWrap { gap: .2rem clamp(.45rem, 1.1vw, 1.25rem); }
-.welcome-header nav.bf-nav-desktopNav .wp-block-navigation__container { column-gap: clamp(.1rem,.5vw,.75rem); }
-.welcome-header nav.bf-nav-desktopNav .wp-block-navigation__container > li > a.wp-block-navigation-item__content {
-  padding-inline: clamp(.2rem,.6vw,.75rem); color: var(--navy); font: 400 clamp(1rem,1.3vw,1.25rem)/1.25 var(--serif);
+@supports (backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .bf-welcome .wp-site-blocks .welcome-header {
+      background-color: transparent;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .welcome-contact-nav { background-color: rgb(39 58 75 / 84%); }
+    .welcome-main-bar { background-color: rgb(250 247 240 / 78%); }
+  }
 }
-.welcome-header .bf-nav-compare { padding-inline: .7rem 0; }
+.welcome-main-bar .bf-nav-brandLink { width: clamp(8.5rem, 13vw, 12rem); }
+.welcome-header nav.bf-nav-desktopNav .wp-block-navigation__container { column-gap: clamp(.5rem,1.1vw,1.25rem); }
+.welcome-header nav.bf-nav-desktopNav .wp-block-navigation__container > li > a.wp-block-navigation-item__content {
+  padding-inline: clamp(.2rem,.6vw,.75rem); color: var(--navy); font: 400 clamp(.875rem,1vw,1rem)/1.35 var(--serif);
+}
+.welcome-header :where(.wp-block-navigation-item__label, .welcome-contact-nav a) {
+  position: relative;
+}
+.welcome-header :where(.wp-block-navigation-item__label, .welcome-contact-nav a)::after {
+  content: ""; position: absolute; inset-inline: 0; top: calc(50% + .75em); height: 2px;
+  background: var(--heading-rule); pointer-events: none;
+  transform: scaleX(var(--underline-scale, 0)); transform-origin: left;
+}
+.welcome-header .wp-block-navigation-item__label::after { top: calc(100% + .12em); }
+.welcome-header .welcome-quote-link::after { inset-inline: 1rem; }
+.welcome-header a:is(:hover, :focus-visible, [aria-current="page"]),
+.welcome-header .has-child:is(:hover, :focus-within) > .wp-block-navigation-item__content {
+  --underline-scale: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-header :where(.wp-block-navigation-item__label, .welcome-contact-nav a)::after {
+    transition: transform .3s ease-out;
+  }
+}
 .welcome-menu-button { gap: .45rem; color: var(--navy); font: 600 .9rem var(--sans); }
 @media (min-width: 768px) {
   .bf-welcome .welcome-main-bar .bf-nav-menuWrap { justify-content: flex-end; }
-  .welcome-header .bf-nav-compare { border-left: 1px solid var(--stone); }
 }
 @media (max-width: 767px) {
   .welcome-contact-nav a { min-height: 44px; }
@@ -71,11 +99,13 @@
   width: auto; max-width: none; margin-inline: var(--gutter); padding-inline: 0;
 }
 .welcome-opening {
-  display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center;
-  gap: clamp(2rem, 6vw, 6rem); padding: clamp(3rem,5.8vw,6.5rem) var(--gutter);
+  display: grid; grid-template-columns: var(--gutter) minmax(0,1fr) 50%;
   background: var(--navy); color: var(--cream); --heading-rule: var(--sand);
 }
-.welcome-intro, .welcome-portrait { min-width: 0; }
+.welcome-intro {
+  grid-column: 2; min-width: 0; align-self: center;
+  padding-block: clamp(3rem,5.8vw,6.5rem); padding-inline-end: clamp(1.25rem,4vw,4rem);
+}
 .welcome-place { color: var(--sand); font: 650 .78rem/1.4 var(--sans); text-transform: uppercase; letter-spacing: .14em; }
 .bf-welcome .welcome-intro h1 { margin: .65rem 0 1.25rem; font-size: clamp(4rem,7vw,7rem); line-height: .98; color: var(--cream); }
 .welcome-intro h1 em { color: var(--sand); }
@@ -88,12 +118,8 @@
 }
 .welcome-actions .wp-block-button__link:hover, .bf-welcome .bf-quote-submit input[type="submit"]:hover, .bf-welcome .bf-quote-ninja .submit-wrap .nf-element:hover { background: #e6d1ab; }
 .welcome-actions .welcome-secondary .wp-block-button__link { padding-inline: .1rem; background: transparent; color: var(--cream); text-decoration: underline; text-underline-offset: .35em; }
-.welcome-portrait {
-  position: relative; margin: .6rem .7rem .6rem 0;
-  --arch: 48% 48% 1rem 1rem / 34% 34% 1rem 1rem;
-}
-.welcome-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 1.28; object-fit: cover; object-position: center; border-radius: var(--arch); }
-.welcome-portrait::after { content: ""; position: absolute; inset: -.55rem -.65rem .55rem .65rem; border: 1px solid var(--sand); border-radius: var(--arch); pointer-events: none; }
+.welcome-portrait { position: relative; margin: 0; overflow: hidden; }
+.welcome-portrait img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: center bottom; }
 .bf-welcome-home :is(.bf-directory,.bf-gallery-featured,.bf-reviews) { padding-block: var(--space); }
 .bf-welcome-home :is(.bf-detail-heading,.bf-gallery-title,.bf-quote-title), .bf-welcome .bf-review-archive h1 {
   font: 400 clamp(2.6rem,4.5vw,4.9rem)/1.05 var(--serif); letter-spacing: -.055em; color: inherit;
@@ -101,25 +127,24 @@
 .bf-welcome-home .bf-directory { background: var(--cream); }
 .bf-welcome-home .bf-directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1rem,1.8vw,1.8rem); margin-top: clamp(1.5rem,3vw,2.75rem); }
 .bf-welcome-home .bf-directory-card {
-  --card-ink: var(--navy); --card-paper: #efe5d3; --icon-paper: #fbf6ec;
-  display: flex; align-items: start; position: relative; background: var(--card-paper); color: var(--card-ink);
+  --card-paper: #efe5d3; --icon-paper: #fbf6ec;
+  display: flex; align-items: start; position: relative; background: var(--card-paper); color: var(--navy);
   padding: clamp(1.3rem,2.4vw,2.4rem); border: 1px solid rgb(39 58 75 / .15); border-radius: 1.25rem; box-shadow: none;
 }
-.bf-welcome-home .bf-directory-card:nth-child(4n+2) { --card-paper: #e5ebed; --icon-paper: #f6f8f8; }
-.bf-welcome-home .bf-directory-card:nth-child(4n+3) { --card-paper: #f8f4eb; --icon-paper: #e9dfcc; }
-.bf-welcome-home .bf-directory-card:nth-child(4n) { --card-paper: var(--navy); --card-ink: var(--cream); --icon-paper: #344b5c; --heading-rule: var(--sand); }
+.bf-welcome-home .bf-directory-card:is(:nth-child(4n+2), :nth-child(4n+3)) { --card-paper: #e5ebed; --icon-paper: #f6f8f8; }
 .bf-welcome-home .bf-directory-card > svg {
   width: clamp(4rem,4.8vw,5rem); height: auto; padding: .72rem; margin-bottom: 1.2rem;
-  background: var(--icon-paper); border-radius: 35% 35% 22% 22%; stroke-width: 1.25; color: var(--card-ink);
+  background: var(--icon-paper); border-radius: 35% 35% 22% 22%; stroke-width: 1.25; color: inherit;
 }
 .bf-welcome-home .bf-directory-card::before { content: "↗"; position: absolute; top: 1.3rem; right: 1.4rem; font-size: 1.15rem; }
 .bf-welcome-home .bf-directory-title { font: 400 clamp(1.55rem,2.25vw,2.3rem)/1.1 var(--serif); color: inherit; }
 .bf-welcome-home .bf-directory-title a { text-decoration: none; color: inherit; }
 .bf-welcome-home .bf-directory-summary { display: block; margin: .25rem 0 0; max-width: 44ch; color: inherit; font: 400 1rem/1.55 var(--sans); }
+.bf-welcome-home .bf-directory-card:hover { border-color: rgb(39 58 75 / .55); }
 .bf-welcome-home .bf-directory-card:focus-within { outline: 3px solid var(--navy); outline-offset: 4px; }
 @media (prefers-reduced-motion: no-preference) {
-  .bf-welcome-home .bf-directory-card, .bf-welcome-home .bf-directory-card > svg { transition: transform .22s ease, box-shadow .22s ease; }
-  .bf-welcome-home .bf-directory-card:is(:hover,:focus-within) { transform: translateY(-3px); box-shadow: 0 .45rem 1.4rem #273a4b10; }
+  .bf-welcome-home .bf-directory-card { transition: border-color .22s ease; }
+  .bf-welcome-home .bf-directory-card > svg { transition: transform .22s ease; }
   .bf-welcome-home .bf-directory-card:is(:hover,:focus-within) > svg { transform: rotate(-5deg); }
 }
 .bf-welcome-home .bf-gallery-featured { background: #ece6da; }
@@ -143,6 +168,7 @@
 .bf-welcome .bf-quote-section .container { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); column-gap: clamp(2rem,6vw,6.5rem); align-items: start; }
 .bf-welcome .bf-quote-header { margin: 0; text-align: left; align-self: end; }
 .bf-welcome .bf-quote-header .bf-quote-title { color: var(--cream); }
+.bf-welcome main .bf-quote-title::after { content: none; }
 .bf-welcome .bf-quote-layout { display: contents; }
 .bf-welcome .bf-quote-formPanel { grid-area: 1 / 2 / 3 / 3; min-width: 0; padding: clamp(1.25rem,3vw,2.7rem); background: var(--cream); color: var(--navy); border-radius: 1.15rem; box-shadow: none; }
 .bf-welcome .bf-quote-infoCards { grid-area: 2 / 1; align-self: start; margin-top: 1.5rem; }
@@ -166,16 +192,23 @@
 .bf-welcome .bf-quote-form .wpcf7-not-valid, .bf-welcome .nf-error .nf-element { border-bottom-color: #a62e27; }
 .bf-welcome .bf-footer-footer { background: var(--deep); }
 .bf-welcome main:not(.bf-welcome-home) :is(.bf-detail-hero,.bf-contact-pageHero,.bf-feature-dark) { background: var(--navy); }
-.bf-welcome main:not(.bf-welcome-home) :is(.bf-detail-hero,.bf-contact-pageHero) { padding-block: var(--space); }
+.bf-welcome main:not(.bf-welcome-home) .bf-detail-hero { padding-block: var(--space); }
+.bf-welcome .bf-contact-pageHero {
+  padding: var(--space) var(--gutter) 0; text-align: left; --heading-rule: var(--sand);
+}
+.bf-welcome .bf-contact-pageHero + .bf-quote-section { padding-block-start: 1rem; }
+@media (min-width: 50.01rem) {
+  .bf-welcome .bf-contact-pageHero + .bf-quote-section .container { grid-template-rows: auto 1fr; }
+}
 .bf-welcome main:not(.bf-welcome-home) :is(.bf-directory,.bf-detail-band,.bf-gallery-featured,.bf-services-section) { background: var(--stone); }
 .bf-welcome main:not(.bf-welcome-home) :is(.bf-detail-heading,.bf-quote-title,.bf-gallery-title) { font-family: var(--serif); font-weight: 400; }
 .bf-welcome main:not(.bf-welcome-home) .bf-button-primary > a { background: var(--navy); color: var(--cream); }
 .bf-welcome main:not(.bf-welcome-home) :is(.bf-detail-hero,.bf-hero-section) .bf-button-primary > a { background: var(--sand); color: var(--deep); }
 .bf-welcome :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 @media (max-width: 50rem) {
-  .welcome-opening { grid-template-columns: 1fr; gap: 2.3rem; }
-  .welcome-portrait { width: min(calc(100% - .75rem), 36rem); justify-self: center; }
-  .welcome-portrait img { aspect-ratio: 1.8; }
+  .welcome-opening { grid-template-columns: minmax(0,1fr); }
+  .welcome-intro { grid-column: 1; padding-inline: var(--gutter); }
+  .welcome-portrait img { position: static; height: auto; }
   .bf-welcome .bf-quote-section .container { grid-template-columns: 1fr; gap: 1.5rem; }
   .bf-welcome .bf-quote-formPanel, .bf-welcome .bf-quote-infoCards { grid-area: auto; }
   .bf-welcome .bf-quote-infoCards { margin: 0; }
@@ -187,5 +220,4 @@
   .bf-welcome-home .bf-directory-grid, .bf-welcome .bf-quote-form, .bf-welcome .bf-quote-ninja nf-fields-wrap { grid-template-columns: 1fr; }
   .bf-welcome-home .bf-gallery-item .bf-gallery-img img { aspect-ratio: 4 / 3; }
   .bf-welcome .welcome-intro h1 { font-size: clamp(3.4rem,12vw,4.65rem); }
-  .welcome-portrait img { aspect-ratio: 1.6; }
 }

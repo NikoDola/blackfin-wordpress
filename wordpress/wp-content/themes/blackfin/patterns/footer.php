@@ -25,7 +25,10 @@ $locations = blackfin_service_areas();
 				<!-- /wp:paragraph -->
 				<!-- wp:html -->
 				<div class="bf-footer-socialRow">
-					<a class="bf-footer-socialLink" href="https://www.instagram.com/blackfincon/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><?php echo blackfin_icon( 'instagram', 20 ); ?></a>
+					<div class="bf-footer-socialProfiles">
+						<a class="bf-footer-socialLink" href="https://www.instagram.com/blackfincon/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><?php echo blackfin_icon( 'instagram', 20 ); ?></a>
+						<a class="bf-footer-socialLink" href="https://www.facebook.com/p/Blackfin-Construction-Painting-61580134460102/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><?php echo blackfin_icon( 'facebook', 20 ); ?></a>
+					</div>
 					<?php echo blackfin_phone_link( 'bf-footer-socialLink', 16 ); ?>
 				</div>
 				<!-- /wp:html -->
