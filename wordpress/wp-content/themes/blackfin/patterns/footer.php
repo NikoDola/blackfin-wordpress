@@ -6,6 +6,28 @@
  */
 $menu = (int) get_option( 'blackfin_navigation_id' );
 $locations = blackfin_service_areas();
+$privacy_url = get_privacy_policy_url() ?: home_url( '/privacy-policy/' );
+$columns = array();
+if ( blackfin_is_welcome() && $menu && 'wp_navigation' === get_post_type( $menu ) && 'publish' === get_post_status( $menu ) ) {
+	$items = parse_blocks( get_post_field( 'post_content', $menu, 'raw' ) );
+	foreach ( $items as $index => $item ) {
+		if ( 'core/navigation-submenu' !== $item['blockName'] || empty( $item['innerBlocks'] ) ) {
+			continue;
+		}
+		$label = wp_strip_all_tags( $item['attrs']['label'] ?? '' );
+		$url = $item['attrs']['url'] ?? '';
+		if ( 'blackfin-services' !== wp_parse_url( $url, PHP_URL_FRAGMENT ) && 0 !== strcasecmp( $label, 'Services' ) ) {
+			continue;
+		}
+		unset( $items[ $index ] );
+		$privacy_link = get_comment_delimited_block_content( 'core/navigation-link', array( 'label' => 'Privacy Policy', 'url' => $privacy_url ), '' );
+		$columns = array(
+			array( 'title' => 'Pages', 'url' => '', 'links' => serialize_blocks( $items ) . $privacy_link ),
+			array( 'title' => $label ?: 'Services', 'url' => $url, 'links' => serialize_blocks( $item['innerBlocks'] ) ),
+		);
+		break;
+	}
+}
 ?>
 <!-- wp:group {"className":"bf-footer-footer","layout":{"type":"default"}} -->
 <div class="wp-block-group bf-footer-footer">
@@ -17,7 +39,7 @@ $locations = blackfin_service_areas();
 			<div class="wp-block-group bf-footer-brand">
 				<!-- wp:group {"className":"bf-footer-brandRow","layout":{"type":"default"}} -->
 				<div class="wp-block-group bf-footer-brandRow">
-					<!-- wp:html --><a href="<?php echo esc_url( blackfin_review_home_url() ); ?>" aria-label="Blackfin Construction &amp; Painting home"><?php echo blackfin_horizontal_logo( ! blackfin_is_interiors() ); ?></a><!-- /wp:html -->
+					<!-- wp:html --><a href="<?php echo esc_url( blackfin_review_home_url() ); ?>" aria-label="Blackfin Construction &amp; Painting home"><?php echo blackfin_badge_logo(); ?></a><!-- /wp:html -->
 				</div>
 				<!-- /wp:group -->
 				<!-- wp:paragraph {"className":"bf-footer-brandDesc"} -->
@@ -36,11 +58,37 @@ $locations = blackfin_service_areas();
 			<!-- /wp:group -->
 			<!-- wp:group {"className":"bf-footer-pages","layout":{"type":"default"}} -->
 			<div class="wp-block-group bf-footer-pages">
+				<?php if ( $columns ) : ?>
+				<!-- wp:group {"className":"welcome-footer-columns","layout":{"type":"default"}} -->
+				<div class="wp-block-group welcome-footer-columns">
+					<?php foreach ( $columns as $column ) :
+						$heading = esc_html( $column['title'] );
+						if ( $column['url'] ) {
+							$heading = sprintf( '<a href="%s">%s</a>', esc_url( $column['url'] ), $heading );
+						}
+					?>
+					<!-- wp:group {"layout":{"type":"default"}} -->
+					<div class="wp-block-group">
+						<!-- wp:heading {"level":3,"className":"bf-footer-colTitle"} -->
+						<h3 class="wp-block-heading bf-footer-colTitle"><?php echo $heading; ?></h3>
+						<!-- /wp:heading -->
+						<?php echo get_comment_delimited_block_content( 'core/navigation', array(
+							'overlayMenu' => 'never', 'className' => 'bf-footer-linkList',
+							'layout' => array( 'type' => 'flex', 'orientation' => 'vertical' ),
+							'ariaLabel' => 'Footer ' . $column['title'],
+						), $column['links'] ); ?>
+					</div>
+					<!-- /wp:group -->
+					<?php endforeach; ?>
+				</div>
+				<!-- /wp:group -->
+				<?php else : ?>
 				<!-- wp:heading {"level":3,"className":"bf-footer-colTitle"} --><h3 class="wp-block-heading bf-footer-colTitle">Pages</h3><!-- /wp:heading -->
 				<!-- wp:navigation <?php echo serialize_block_attributes( array( 'ref' => $menu, 'overlayMenu' => 'never', 'className' => 'bf-menu bf-footer-linkList', 'layout' => array( 'type' => 'flex', 'orientation' => 'vertical' ), 'ariaLabel' => 'Footer menu' ) ); ?> /-->
 				<!-- wp:paragraph {"className":"bf-footer-privacy"} -->
-				<p class="bf-footer-privacy"><a class="bf-footer-footerLink" href="<?php echo esc_url( get_privacy_policy_url() ?: home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></p>
+				<p class="bf-footer-privacy"><a class="bf-footer-footerLink" href="<?php echo esc_url( $privacy_url ); ?>">Privacy Policy</a></p>
 				<!-- /wp:paragraph -->
+				<?php endif; ?>
 			</div>
 			<!-- /wp:group -->
 			<!-- wp:group {"className":"bf-footer-areas","layout":{"type":"default"}} -->

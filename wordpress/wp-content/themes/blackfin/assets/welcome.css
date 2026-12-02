@@ -191,6 +191,28 @@
 .bf-welcome .bf-quote-submit { justify-self: start; }
 .bf-welcome .bf-quote-form .wpcf7-not-valid, .bf-welcome .nf-error .nf-element { border-bottom-color: #a62e27; }
 .bf-welcome .bf-footer-footer { background: var(--deep); }
+.bf-welcome :is(.bf-footer-inner, .bf-footer-bottomInner) { max-width: none; padding-inline: var(--gutter); }
+.bf-welcome .bf-footer-grid {
+  grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(1.75rem, 3vw, 3rem);
+}
+.bf-welcome .bf-footer-socialRow { flex-flow: row wrap; align-items: center; column-gap: .5rem; margin-top: .75rem; }
+.bf-welcome .welcome-footer-columns {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 4vw, 4rem); align-items: start;
+}
+.bf-welcome .welcome-footer-columns .bf-footer-colTitle a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .18em; }
+.bf-welcome .welcome-footer-columns nav.bf-footer-linkList .wp-block-navigation-item a.wp-block-navigation-item__content {
+  align-items: baseline; padding-block: .35rem; font-weight: 500;
+}
+@media (min-width: 34rem) and (max-width: 58.99rem) {
+  .bf-welcome .bf-footer-brand { display: grid; grid-template-columns: auto minmax(0, 27rem); justify-content: start; column-gap: 2rem; }
+  .bf-welcome .bf-footer-brandRow { grid-row: span 2; margin: 0; }
+  .bf-welcome .bf-footer-brandDesc { align-self: end; }
+  .bf-welcome .bf-footer-socialRow { align-self: start; }
+}
+@media (min-width: 59rem) {
+  .bf-welcome .bf-footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+}
 .bf-welcome main:not(.bf-welcome-home) :is(.bf-detail-hero,.bf-contact-pageHero,.bf-feature-dark) { background: var(--navy); }
 .bf-welcome main:not(.bf-welcome-home) .bf-detail-hero { padding-block: var(--space); }
 .bf-welcome .bf-contact-pageHero {

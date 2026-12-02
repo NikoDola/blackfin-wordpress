@@ -57,6 +57,22 @@ add_shortcode( 'blackfin_quote_phone', function () {
 	return $phone ? '<p class="bf-quote-intro">Prefer to call? ' . $phone . '</p>' : '';
 } );
 
+// Put the contact links before the form in the Editorial layout's reading and tab order.
+add_filter( 'render_block_data', static function ( $block ) {
+	if ( 'core/group' !== $block['blockName']
+		|| ! in_array( 'bf-quote-layout', wp_parse_list( $block['attrs']['className'] ?? '' ), true )
+		|| ! blackfin_is_interiors() ) {
+		return $block;
+	}
+	$children = $block['innerBlocks'];
+	if ( 2 === count( $children )
+		&& in_array( 'bf-quote-formPanel', wp_parse_list( $children[0]['attrs']['className'] ?? '' ), true )
+		&& in_array( 'bf-quote-infoCards', wp_parse_list( $children[1]['attrs']['className'] ?? '' ), true ) ) {
+		$block['innerBlocks'] = array_reverse( $children );
+	}
+	return $block;
+} );
+
 // Earlier synced quote sections store the telephone as a static paragraph.
 add_filter( 'render_block_core/paragraph', function ( $content, $block ) {
 	if ( 'bf-quote-intro' === ( $block['attrs']['className'] ?? '' )

@@ -110,14 +110,15 @@
     parallax.get(section).push(layer);
   }
   const visibleSections = new Set(parallax.keys());
+  const halfSpeedHeroes = '.in-home .bf-hero-section, .welcome-portrait';
   let frame = 0;
 
   function parallaxTransform(section, rect) {
-    if (section.classList.contains('welcome-portrait')) {
+    if (section.matches(halfSpeedHeroes)) {
       // While the whole photo is visible, limit its travel to the extra crop.
-      const startTop = Math.max(1, window.scrollY + rect.top);
+      const startTop = Math.max(0, window.scrollY + rect.top);
       const travel = Math.min(startTop * .5, rect.height * .45);
-      const progress = Math.min(1, Math.max(0, window.scrollY / startTop));
+      const progress = Math.min(1, Math.max(0, window.scrollY) / Math.max(1, startTop));
       // Once the top edge leaves the viewport, the photo can scroll at half speed.
       const shift = travel * progress + Math.max(0, -rect.top) * .5;
       return `translateY(${shift}px) scale(${1 + travel / rect.height})`;
@@ -152,8 +153,8 @@
         scheduleParallax();
       });
       for (const section of parallax.keys()) {
-        // The portrait must update on the first frame when jumping back to the hero.
-        if (section.classList.contains('welcome-portrait')) continue;
+        // Update these photos on the first frame when jumping back to the hero.
+        if (section.matches(halfSpeedHeroes)) continue;
         visibleSections.delete(section);
         observer.observe(section);
       }

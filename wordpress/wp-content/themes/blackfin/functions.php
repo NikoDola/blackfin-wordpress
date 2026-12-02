@@ -14,6 +14,11 @@ function blackfin_horizontal_logo( $on_dark = false ) {
 	$file = $on_dark ? 'logo_blackfin-horizontal-white.svg' : 'logo_blackfin-horizontal.svg';
 	return sprintf( '<img src="%s" width="184" height="50" alt="Blackfin Construction &amp; Painting">', esc_url( get_theme_file_uri( 'assets/' . $file ) ) );
 }
+
+function blackfin_badge_logo() {
+	return sprintf( '<img src="%s" width="172" height="180" alt="Blackfin Construction &amp; Painting">', esc_url( get_theme_file_uri( 'assets/logo_blackfin-badge.svg' ) ) );
+}
+
 if ( is_admin() ) {
 	require_once __DIR__ . '/design-review-admin.php';
 }
@@ -183,6 +188,9 @@ add_filter( 'body_class', static function ( $classes ) {
 add_action( 'wp_enqueue_scripts', function () {
 	$theme = get_stylesheet_directory();
 	wp_enqueue_style( 'blackfin', get_theme_file_uri( 'assets/site.css' ), array(), filemtime( $theme . '/assets/site.css' ) );
+	if ( 1 === blackfin_review_variant() ) {
+		wp_enqueue_style( 'blackfin-original-header', get_theme_file_uri( 'assets/original-header.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/original-header.css' ) );
+	}
 	if ( blackfin_is_welcome() ) {
 		wp_enqueue_style( 'blackfin-welcome', get_theme_file_uri( 'assets/welcome.css' ), array( 'blackfin' ), filemtime( $theme . '/assets/welcome.css' ) );
 	}
@@ -203,8 +211,15 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 add_filter( 'render_block_data', function ( $block ) {
-	if ( 'core/navigation' === $block['blockName'] && empty( $block['attrs']['ref'] ) ) {
-		$classes = explode( ' ', $block['attrs']['className'] ?? '' );
+	if ( 'core/navigation' !== $block['blockName'] ) {
+		return $block;
+	}
+	$classes = wp_parse_list( $block['attrs']['className'] ?? '' );
+	if ( in_array( 'bf-footer-linkList', $classes, true ) && blackfin_is_welcome() ) {
+		$block['attrs']['submenuVisibility'] = 'always';
+		$block['attrs']['showSubmenuIcon'] = false;
+	}
+	if ( empty( $block['attrs']['ref'] ) ) {
 		$menu = (int) get_option( 'blackfin_navigation_id' );
 		if ( in_array( 'bf-menu', $classes, true ) && 'wp_navigation' === get_post_type( $menu ) ) {
 			$block['attrs']['ref'] = $menu;
